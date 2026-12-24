@@ -48,9 +48,9 @@ export function createWaterSplashes(scene,heightAt){
   }
   return false;
  }
- function emit(x,z,heading,speed,wheelIndex,slip=0){
-  const intensity=Math.max(0,Math.min(1,slip));
-  const count=3+Math.min(3,Math.floor(Math.abs(speed)*.16))+Math.round(intensity*3);
+ function emit(x,z,heading,speed,wheelIndex,slip=0,wetness=0){
+  const intensity=Math.max(0,Math.min(1,slip*.72+wetness*.42));
+  const count=3+Math.min(3,Math.floor(Math.abs(speed)*.16))+Math.round(intensity*4);
   for(let n=0;n<count;n++){
    const p=particles[cursor];
    cursor=(cursor+1)%capacity;
@@ -65,21 +65,22 @@ export function createWaterSplashes(scene,heightAt){
    p.size=.55+random01(cursor*37+3)*.9+intensity*.22;
   }
  }
- function update(dt,x,z,heading,speed,tireSlip=0){
+ function update(dt,x,z,heading,speed,tireSlip=0,wetness=0){
   const slip=Math.max(0,Math.min(1,Number(tireSlip)||0));
+  const rain=Math.max(0,Math.min(1,Number(wetness)||0));
   const c=Math.cos(heading),s=Math.sin(heading);
   const wheelPoints=[
    [-1.08,-1.25],[1.08,-1.25],[-1.08,1.25],[1.08,1.25]
   ];
-  if(Math.abs(speed)>1.8||(slip>.55&&Math.abs(speed)>1.1)){
+  if(Math.abs(speed)>1.35||(slip>.55&&Math.abs(speed)>.9)){
    for(let i=0;i<wheelPoints.length;i++){
     const [lx,lz]=wheelPoints[i];
     const wx=x+lx*c+lz*s,wz=z-lx*s+lz*c;
     if(inWater(wx,wz)){
-     accumulators[i]+=dt*(3.5+Math.min(Math.abs(speed)*.16,4)+slip*2.2);
+     accumulators[i]+=dt*(3.5+Math.min(Math.abs(speed)*.16,4)+slip*2.2+rain*1.35);
      if(accumulators[i]>=1){
       accumulators[i]-=1;
-      emit(wx,wz,heading,speed,i,slip);
+      emit(wx,wz,heading,speed,i,slip,rain);
      }
     }else accumulators[i]=0;
    }
