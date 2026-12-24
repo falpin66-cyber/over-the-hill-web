@@ -264,7 +264,7 @@ function frame(now){
  car.userData.updateConditionVisual(conditionState.engine,conditionState.tyres,conditionState.suspension);
  driving.vehicleCondition=conditionState.value/100;
  driving.engineHealth=conditionState.engine/100;driving.tireHealth=conditionState.tyres/100;driving.suspensionHealth=conditionState.suspension/100;
- engineThermalState=engineThermal.update(dt,controls.forward||controls.reverse?1:0,driving.speed,driving.surface,driving.drivetrain,weatherLabel,Math.max(0,driving.pitch));
+ engineThermalState=engineThermal.update(dt,controls.forward||controls.reverse?1:0,driving.speed,driving.surface,driving.drivetrain,weatherLabel,Math.max(0,driving.pitch),hoodOpen);
  driving.engineTemperature=engineThermalState.temperature;driving.overheatFactor=engineThermalState.overheatFactor;
  const ground=stepVehicle(driving,controls,dt,heightAt,surfaceAt);
  car.userData.updateSteering(driving.steer,dt);
