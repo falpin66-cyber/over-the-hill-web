@@ -1,7 +1,24 @@
 import {clamp,lerp} from "../utils/math.js";
 
+function random01(seed){
+ let x=seed|0;x^=x<<13;x^=x>>>17;x^=x<<5;
+ return (x>>>0)/4294967296;
+}
+function isMud(x,z){
+ for(let i=0;i<46;i++){
+  const a=random01(i+211)*Math.PI*2,r=24+random01(i+223)*155;
+  const cx=Math.cos(a)*r,cz=Math.sin(a)*r;
+  const dx=x-cx,dz=z-cz,rotation=random01(i+227)*Math.PI;
+  const c=Math.cos(rotation),s=Math.sin(rotation);
+  const lx=dx*c+dz*s,lz=-dx*s+dz*c;
+  const rx=1.5+random01(i+229)*3,rz=.8+random01(i+233)*1.8;
+  if((lx*lx)/(rx*rx)+(lz*lz)/(rz*rz)<1)return true;
+ }
+ return false;
+}
+
 export function createDrivingState(){
- return {speed:0,steer:0,heading:0,x:0,z:0,pitch:0,roll:0,ground:0};
+ return {speed:0,steer:0,heading:0,x:0,z:0,pitch:0,roll:0,ground:0,surface:"DRY"};
 }
 
 export function stepVehicle(state,input,dt,heightAt){
@@ -15,18 +32,22 @@ export function stepVehicle(state,input,dt,heightAt){
  const right=heightAt(state.x-directionZ*.9,state.z+directionX*.9);
  const slopeForward=(ahead-behind)/(sample*2);
  const slopeSide=(left-right)/1.8;
+ const mud=isMud(state.x,state.z);
+ state.surface=mud?"MUD":"DRY";
  const throttle=(input.forward?1:0)-(input.reverse?1:0);
  const gravityAlongSlope=-slopeForward*9.81;
- const traction=clamp(1-Math.abs(slopeForward)*.48,.42,1);
+ const baseTraction=clamp(1-Math.abs(slopeForward)*.48,.42,1);
+ const traction=baseTraction*(mud?.68:1);
  const engineAcceleration=throttle*(input.reverse?7.5:10.5)*traction;
- const drag=state.speed*(Math.abs(state.speed)>.2?.72:2.2);
- state.speed+= (engineAcceleration+gravityAlongSlope-drag)*dt;
- state.speed=clamp(state.speed,-5.5,17);
+ const drag=state.speed*(Math.abs(state.speed)>.2?(mud?1.12:.72):2.2);
+ state.speed+=(engineAcceleration+gravityAlongSlope-drag)*dt;
+ state.speed=clamp(state.speed,mud?-4.1:-5.5,mud?12.5:17);
  if(!throttle&&Math.abs(state.speed)<.16)state.speed=0;
  const steerTarget=(input.left?1:0)-(input.right?1:0);
- state.steer=lerp(state.steer,steerTarget,Math.min(1,dt*5));
+ state.steer=lerp(state.steer,steerTarget,Math.min(1,dt*(mud?3.7:5)));
  const speedFactor=clamp(Math.abs(state.speed)/5,0,1);
- state.heading+=state.steer*speedFactor*(state.speed>=0?1:-1)*dt*1.35;
+ const steeringGrip=mud?.78:1;
+ state.heading+=state.steer*speedFactor*(state.speed>=0?1:-1)*dt*1.35*steeringGrip;
  state.x+=Math.sin(state.heading)*state.speed*dt;
  state.z+=Math.cos(state.heading)*state.speed*dt;
  state.x=clamp(state.x,-198,198);
