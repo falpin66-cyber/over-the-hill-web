@@ -18,6 +18,7 @@ import {createWinch} from "./vehicle/winch.js";
 import {createTireTracks} from "./world/tireTracks.js";
 import {createWaterSplashes} from "./world/waterSplashes.js";
 import {createMudSpray} from "./world/mudSpray.js";
+import {createDust} from "./world/dust.js";
 import {createMudDeformation} from "./world/mudDeformation.js";
 import {getRockField,createRockSampler} from "./world/rockField.js";
 
@@ -38,6 +39,7 @@ const weather=createWeatherSystem(scene,skyLights,terrainMaterial,environmentMat
 const tireTracks=createTireTracks(scene,heightAt);
 const waterSplashes=createWaterSplashes(scene,heightAt);
 const mudSpray=createMudSpray(scene,heightAt);
+const dust=createDust(scene,heightAt);
 const mudDeformation=createMudDeformation(scene,heightAt);
 const surfaceAt=createRockSampler(getRockField(),heightAt);
 
@@ -91,6 +93,7 @@ function frame(now){
  tireTracks.update(driving.x,driving.z,driving.heading,driving.speed);
  waterSplashes.update(dt,driving.x,driving.z,driving.heading,driving.speed);
  mudSpray.update(dt,driving.x,driving.z,driving.heading,driving.speed);
+ dust.update(dt,driving.x,driving.z,driving.heading,driving.speed,driving.surface,weatherLabel);
  mudDeformation.update(dt,driving.x,driving.z,driving.heading,driving.speed);
  updateCamera(camera,car,dt,driving);
  renderer.render(scene,camera);
