@@ -166,6 +166,7 @@ driving.engineStage=Number(garageMods.engineStage)||1;
 driving.drivetrain=garageMods.drivetrain||"4wd";
 driving.differentialLock=garageMods.diffLock==="on";
 driving.tractionControl=garageMods.tractionControl!=="off";
+driving.tirePressure=garageMods.tirePressure||"trail";
 for(const [key,value] of Object.entries(garageMods))car.userData.applyModification(key,value);
 car.userData.applyModification("engineStage",driving.engineStage);
 function setGarageOpen(open){garagePanel.hidden=!open;garageToggle.setAttribute("aria-expanded",String(open));}
@@ -193,6 +194,7 @@ document.querySelectorAll("[data-mod]").forEach(button=>button.addEventListener(
  if(key==="engineStage")driving.engineStage=Number(value);
  if(key==="drivetrain")driving.drivetrain=value;
  if(key==="tractionControl")driving.tractionControl=value==="on";
+ if(key==="tirePressure")driving.tirePressure=value;
   if(key==="diffLock")driving.differentialLock=value==="on";
  localStorage.setItem("oth-garage-mods",JSON.stringify(garageMods));
  document.querySelectorAll(`[data-mod="${key}"]`).forEach(item=>item.classList.toggle("active",item===button));
