@@ -292,7 +292,7 @@ function frame(now){
  car.position.set(driving.x,ground,driving.z);
  car.rotation.set(driving.pitch,driving.heading, -driving.roll,"YXZ");
  car.userData.updateWheels(driving.speed,dt,heightAt,driving.x,driving.z,driving.heading,driving.steer,surfaceAt);
- if(externalClassic4x4)externalClassic4x4.update({steer:driving.steer,speed:driving.speed,dt});
+ if(externalClassic4x4)externalClassic4x4.update({steer:driving.steer,speed:driving.speed,dt,x:driving.x,z:driving.z,heading:driving.heading,surfaceAt});
  bodyDynamics.update(dt,driving.speed,driving.steer,driving.surface,car.userData.suspensionImpact);
  tireTracks.update(driving.x,driving.z,driving.heading,driving.speed,driving.tireSlip,weather.getIntensity());
  waterSplashes.update(dt,driving.x,driving.z,driving.heading,driving.speed,driving.tireSlip,weather.getIntensity());
