@@ -22,6 +22,7 @@ export function createDayNightSystem(scene,lights){
  let elapsed=0;
  function blend(a,b,t){return a.clone().lerp(b,smooth(t));}
  return {
+  restToMorning(){elapsed=duration*.25;},
   update(dt){
    elapsed=(elapsed+dt)%duration;
    const progress=elapsed/duration;
