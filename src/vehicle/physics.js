@@ -68,6 +68,7 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  const suspensionInstability=(1-suspensionHealth)*.12;
  const steeringResponse=5*(.72+.28*suspensionGrip);
  state.steer=lerp(state.steer,steerTarget,Math.min(1,dt*steeringResponse));
+ state.tireSlip=clamp(Math.abs(state.steer)*speedFactor*(.16+(1-steeringGrip)*2.1)+(mud&&speedFactor>.2?.12:0),0,1);
  state.heading+=state.steer*speedFactor*(state.speed>=0?1:-1)*dt*1.35*steeringGrip;
  state.heading+=Math.sin(state.heading*2.7+state.x*.11+state.z*.09)*suspensionInstability*speedFactor*dt;
  state.x+=Math.sin(state.heading)*state.speed*dt;
