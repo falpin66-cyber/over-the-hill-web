@@ -421,7 +421,7 @@ export function createCar(){
    const target=THREE.MathUtils.clamp(localGround,-suspension.maxCompression,suspension.maxDroop);
    const acceleration=(target-wheel.compression)*suspension.stiffness-wheel.velocity*suspension.damping;
    wheel.velocity+=acceleration*dt;
-   peakImpact=Math.max(peakImpact,Math.max(0,-wheel.velocity));
+   peakImpact=Math.max(peakImpact,Math.max(0,wheel.velocity));
    wheel.compression=THREE.MathUtils.clamp(wheel.compression+wheel.velocity*dt,-suspension.maxCompression,suspension.maxDroop);
    wheel.pivot.position.y=wheel.baseY+wheel.compression;
    const travel=wheel.compression;
