@@ -291,7 +291,7 @@ export function createCar(){
  const accessoryMetal=new THREE.MeshStandardMaterial({color:0x778078,metalness:.78,roughness:.32});
  const paintColors={sand:0x9d4f32,forest:0x52694d,graphite:0x41494b,white:0xd9d8cb,blue:0x355d78};
  for(const x of [-1,1])for(const z of [-1.25,1.25]){
-  const pivot=new THREE.Group();pivot.position.set(x*1.08,.55,z);
+  const pivot=new THREE.Group();pivot.userData.proceduralWheel=true;pivot.position.set(x*1.08,.55,z);
   const tire=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.32,24),dark);
   tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);
   const mudBlobs=[];
