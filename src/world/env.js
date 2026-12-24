@@ -19,10 +19,28 @@ export function createEnvironment(scene,heightAt){
   crown.position.set(x,ground+h+1.6,z);crown.castShadow=true;scene.add(crown);
  }
 
+ // Exposed tree roots: tapered, terrain-hugging radial roots.
+ const rootMat=new THREE.MeshStandardMaterial({color:0x51402f,roughness:1});
+ const rootGeo=new THREE.CylinderGeometry(.035,.14,1,8,2);
+ const roots=new THREE.InstancedMesh(rootGeo,rootMat,580);
+ const up=new THREE.Vector3(0,1,0),direction=new THREE.Vector3(),quat=new THREE.Quaternion();
+ let rootIndex=0;
+ for(let i=0;i<145;i++){
+  const a=i*2.399963,r=48+(i%17)*8,x=Math.cos(a)*r,z=Math.sin(a)*r,ground=heightAt(x,z);
+  for(let k=0;k<4;k++){
+   const angle=a+k*Math.PI*.5+.22;
+   direction.set(Math.cos(angle),.015,Math.sin(angle)).normalize();quat.setFromUnitVectors(up,direction);
+   dummy.position.set(x+direction.x*.8,ground+.11,z+direction.z*.8);
+   dummy.quaternion.copy(quat);dummy.scale.set(1,1.55+(k%2)*.55,1);dummy.updateMatrix();
+   roots.setMatrixAt(rootIndex,dummy.matrix);roots.setColorAt(rootIndex,new THREE.Color().setHSL(.085,.24,.22+(k%3)*.025));rootIndex++;
+  }
+ }
+ roots.count=rootIndex;roots.castShadow=true;roots.receiveShadow=true;scene.add(roots);
+
  const dummy=new THREE.Object3D();
  const rockMat=new THREE.MeshStandardMaterial({color:0x77766d,roughness:.96});
  const rockField=getRockField();
- const rocks=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),rockMat,rockField.length);
+ const rocks=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,2),rockMat,rockField.length);
  let placed=0;
  for(const rock of rockField){
   dummy.position.set(rock.x,heightAt(rock.x,rock.z)+rock.scale*.45,rock.z);
@@ -33,9 +51,9 @@ export function createEnvironment(scene,heightAt){
  rocks.count=placed;rocks.castShadow=true;rocks.receiveShadow=true;scene.add(rocks);
 
  const pebbleMat=new THREE.MeshStandardMaterial({color:0x8c826d,roughness:1});
- const pebbles=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.13,0),pebbleMat,900);
- for(let i=0;i<900;i++){
-  const a=i*2.399963,r=12+(i%37)*5.2,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ const pebbles=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.13,1),pebbleMat,1800);
+ for(let i=0;i<1800;i++){
+  const a=i*2.399963,r=9+(i%53)*3.8,x=Math.cos(a)*r,z=Math.sin(a)*r;
   const scale=.35+(i%4)*.2;
   dummy.position.set(x,heightAt(x,z)+.07,z);
   dummy.rotation.set(i*.3,i*.71,i*.17);dummy.scale.setScalar(scale);
