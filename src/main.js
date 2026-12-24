@@ -13,6 +13,7 @@ import {createTireTracks} from "./world/tireTracks.js";
 import {createWaterSplashes} from "./world/waterSplashes.js";
 import {createMudSpray} from "./world/mudSpray.js";
 import {createMudDeformation} from "./world/mudDeformation.js";
+import {getRockField,createRockSampler} from "./world/rockField.js";
 
 const canvas=document.querySelector("#game-canvas");
 const loading=document.querySelector("#loading-screen");
@@ -63,11 +64,11 @@ addEventListener("resize",resize);
 function frame(now){
  const dt=Math.min((now-previous)/1000,.04);
  previous=now;
- const ground=stepVehicle(driving,controls,dt,heightAt);
+ const ground=stepVehicle(driving,controls,dt,heightAt,surfaceAt);
  winch.update(driving,{y:ground},dt);
  car.position.set(driving.x,ground,driving.z);
  car.rotation.set(driving.pitch,driving.heading, -driving.roll,"YXZ");
- car.userData.updateWheels(driving.speed,dt,heightAt,driving.x,driving.z,driving.heading,driving.steer);
+ car.userData.updateWheels(driving.speed,dt,heightAt,driving.x,driving.z,driving.heading,driving.steer,surfaceAt);
  tireTracks.update(driving.x,driving.z,driving.heading,driving.speed);
  waterSplashes.update(dt,driving.x,driving.z,driving.heading,driving.speed);
  mudSpray.update(dt,driving.x,driving.z,driving.heading,driving.speed);
@@ -78,7 +79,7 @@ function frame(now){
  if(statusTimer<=0){
   status.textContent=`EXPLORER · ${Math.round(Math.abs(driving.speed)*3.6)} KM/H`;
   const slope=Math.abs(driving.pitch)*57.2958;
-  terrainStatus.textContent=driving.surface==="MUD"?"MUD · LOW TRACTION":slope>18?"STEEP GRADE · 4WD":slope>8?"ROUGH TERRAIN · 4WD":"ALL-TERRAIN · 4WD";
+  terrainStatus.textContent=driving.surface==="MUD"?"MUD · LOW TRACTION":driving.surface==="ROCK"?"ROCKY · SUSPENSION ACTIVE":slope>18?"STEEP GRADE · 4WD":slope>8?"ROUGH TERRAIN · 4WD":"ALL-TERRAIN · 4WD";
   statusTimer=.2;
  }
  requestAnimationFrame(frame);
