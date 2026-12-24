@@ -64,7 +64,10 @@ export async function loadClassic4x4(parent) {
     const steer = index < 2 ? steerPivots[index] : null;
     const pivot = steer || wheel;
     if (!pivot) return null;
-    return { wheel, pivot, baseY: pivot.position.y, x: pivot.position.x, z: pivot.position.z, spring: null };
+    vehicle.updateMatrixWorld(true);
+    const worldPivot = pivot.getWorldPosition(new THREE.Vector3());
+    const modelPivot = vehicle.worldToLocal(worldPivot.clone());
+    return { wheel, pivot, baseY: pivot.position.y, x: modelPivot.x, z: modelPivot.z, spring: null };
   });
 
   // Add visible, animated coilovers beneath the imported body when named wheel pivots exist.
