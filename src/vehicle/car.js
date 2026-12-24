@@ -8,6 +8,7 @@ export function createCar(){
  const glass=new THREE.MeshStandardMaterial({color:0x344b50,metalness:.25,roughness:.25});
  const bodyParts=new THREE.Group();bodyRig.add(bodyParts);
  const buildBody=(model="trailSUV")=>{
+  bodyParts.traverse(object=>{if(object.isMesh&&object.geometry)object.geometry.dispose();});
   bodyParts.clear();
   const add=(geo,mat,pos)=>{const mesh=new THREE.Mesh(geo,mat);mesh.position.set(...pos);mesh.castShadow=true;mesh.receiveShadow=true;bodyParts.add(mesh);return mesh;};
   if(model==="pickup"){
