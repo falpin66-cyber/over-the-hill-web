@@ -33,7 +33,8 @@ export function createTireTracks(scene,heightAt){
   if(length<.22)return;
   previous[side]=current;
   const slip=Math.max(0,Math.min(1,Number(current.slip)||0));
-  const halfWidth=.19+slip*.2;
+  const wetness=Math.max(0,Math.min(1,Number(current.wetness)||0));
+  const halfWidth=.19+slip*.2+wetness*.035;
   const nx=-dz/length*halfWidth,nz=dx/length*halfWidth;
   const points=[
    [last.x+nx,last.z+nz],
@@ -48,7 +49,7 @@ export function createTireTracks(scene,heightAt){
    positions[offset+i*3]=x;
    positions[offset+i*3+1]=heightAt(x,z)+.045;
    positions[offset+i*3+2]=z;
-   const shade=.72-slip*.28;
+   const shade=.72-slip*.28-wetness*.12;
    colors[offset+i*3]=shade*.22;
    colors[offset+i*3+1]=shade*.205;
    colors[offset+i*3+2]=shade*.16;
@@ -60,7 +61,7 @@ export function createTireTracks(scene,heightAt){
   geometry.computeBoundingSphere();
  }
  return {
-  update(x,z,heading,speed,slip=0){
+  update(x,z,heading,speed,slip=0,wetness=0){
    if(Math.abs(speed)<.7){previous[0]=previous[1]=null;return;}
    const c=Math.cos(heading),s=Math.sin(heading);
    for(let side=0;side<2;side++){
@@ -68,7 +69,8 @@ export function createTireTracks(scene,heightAt){
     addSegment(side,{
      x:x+localX*c+localZ*s,
      z:z-localX*s+localZ*c,
-     slip
+     slip,
+     wetness
     });
    }
   },
