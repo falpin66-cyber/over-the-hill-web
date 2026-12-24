@@ -126,7 +126,7 @@ function frame(now){
  if(statusTimer<=0){
   status.textContent=`EXPLORER · ${Math.round(Math.abs(driving.speed)*3.6)} KM/H`;
   const slope=Math.abs(driving.pitch)*57.2958;
-  terrainStatus.textContent=(driving.drivetrain||"4wd").toUpperCase()+" · "+(driving.surface==="MUD"?"MUD · LOW TRACTION":driving.surface==="ROCK"?"ROCKY · SUSPENSION ACTIVE":slope>18?"STEEP GRADE · 4WD":slope>8?"ROUGH TERRAIN · 4WD":"ALL-TERRAIN");
+  terrainStatus.textContent=(driving.drivetrain||"4wd").toUpperCase()+" · "+(driving.surface==="MUD"?"MUD · LOW TRACTION":driving.surface==="ROCK"?"ROCKY · SUSPENSION ACTIVE":slope>18?"STEEP GRADE":slope>8?"ROUGH TERRAIN":"ALL-TERRAIN");
   weatherStatus.textContent=weatherLabel;
   const timeStatus=document.querySelector("#time-status");
   if(timeStatus)timeStatus.textContent=timeState.label;
