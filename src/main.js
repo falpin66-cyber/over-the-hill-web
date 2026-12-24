@@ -1,0 +1,55 @@
+import * as THREE from "three";
+import "../css/style.css";
+import {createTerrain} from "./world/terrain.js";
+import {createSky} from "./world/sky.js";
+import {createEnvironment} from "./world/env.js";
+import {createCar} from "./vehicle/car.js";
+import {createDrivingState,stepVehicle} from "./vehicle/physics.js";
+import {updateCamera} from "./systems/camera.js";
+import {createControls} from "./ui/controls.js";
+import {createAudio} from "./systems/audio.js";
+
+const canvas=document.querySelector("#game-canvas");
+const loading=document.querySelector("#loading-screen");
+const status=document.querySelector("#vehicle-status");
+const scene=new THREE.Scene();
+createSky(scene);
+const {heightAt}=createTerrain(scene);
+createEnvironment(scene);
+
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500);
+camera.position.set(0,7,-11);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:innerWidth>700,powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.5:2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.1;
+
+const car=createCar();
+car.position.set(0,heightAt(0,0),0);
+scene.add(car);
+const controls=createControls();
+const driving=createDrivingState();
+const audio=createAudio();
+let previous=performance.now();
+let statusTimer=0;
+
+function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth/innerHeight<.7?64:58;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.5:2));}
+addEventListener("resize",resize);
+
+function frame(now){
+ const dt=Math.min((now-previous)/1000,.04);previous=now;
+ const ground=stepVehicle(driving,controls,dt,heightAt);
+ car.position.set(driving.x,ground,driving.z);
+ car.rotation.y=driving.heading;
+ updateCamera(camera,car,dt);
+ renderer.render(scene,camera);
+ statusTimer-=dt;
+ if(statusTimer<=0){status.textContent=`EXPLORER · ${Math.round(Math.abs(driving.speed)*3.6)} KM/H`;statusTimer=.2;}
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+setTimeout(()=>loading.classList.add("hidden"),700);
+canvas.addEventListener("pointerdown",()=>audio.start(),{once:true});
