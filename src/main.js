@@ -27,6 +27,7 @@ import {createCampingSystem} from "./systems/camping.js";
 import {createDiscoverySystem} from "./systems/discovery.js";
 import {createMinimap} from "./systems/minimap.js";
 import {createVehicleCondition} from "./systems/vehicleCondition.js";
+import {createContractSystem} from "./systems/contracts.js";
 
 const canvas=document.querySelector("#game-canvas");
 const loading=document.querySelector("#loading-screen");
@@ -55,6 +56,9 @@ const {heightAt,material:terrainMaterial}=createTerrain(scene);
 const exploration=createExplorationSystem(scene,heightAt);
 const camping=createCampingSystem(scene,heightAt);
 const discoveries=createDiscoverySystem(scene,heightAt);
+const contracts=createContractSystem(scene,heightAt);
+const contractName=document.querySelector("#contract-name"),contractMessage=document.querySelector("#contract-message"),contractDistance=document.querySelector("#contract-distance"),contractReward=document.querySelector("#contract-reward"),contractProgress=document.querySelector("#contract-progress");
+let contractState=contracts.update(0,0,0);
 let expeditionState=exploration.update(0,0,0);
 let campState=camping.update(0,0,0,0);
 let discoveryState=discoveries.update(0,0,0);
@@ -210,6 +214,8 @@ function frame(now){
  expeditionState=exploration.update(dt,driving.x,driving.z);
  campState=camping.update(dt,driving.x,driving.z,timeState.nightFactor);
  discoveryState=discoveries.update(dt,driving.x,driving.z);
+ contractState=contracts.update(dt,driving.x,driving.z);
+ if(contractState.reward)exploration.addCredits(contractState.reward);
  if(discoveryState.newlyDiscovered.length)exploration.addCredits(discoveryState.newlyDiscovered.length*150);
  updateCamera(camera,car,dt,driving);
  renderer.render(scene,camera);
@@ -233,6 +239,11 @@ function frame(now){
   if(campName&&campState.nearby)campName.textContent=campState.name;
   if(campDistance&&campState.nearby)campDistance.textContent="CAMP SITE · READY TO REST";
   if(campRestButton)campRestButton.disabled=!campState.nearby;
+  if(contractName)contractName.textContent=contractState.active?contractState.name:"ALL CONTRACTS COMPLETE";
+  if(contractMessage)contractMessage.textContent=contractState.message;
+  if(contractDistance)contractDistance.textContent=contractState.active?contractState.distance+" m TO GO":"COMPLETED";
+  if(contractReward)contractReward.textContent=contractState.reward?contractState.reward.toLocaleString("en-US"):(contractState.active?contractState.reward.toLocaleString("en-US"):"—");
+  if(contractProgress)contractProgress.textContent="CONTRACT "+contractState.completed+" / "+contractState.total;
   if(discoveryStatus)discoveryStatus.textContent="LANDMARKS "+discoveryState.total+" / "+discoveryState.available+(discoveryState.message?" · "+discoveryState.message:"");
   if(conditionReadout)conditionReadout.textContent="VEHICLE "+conditionState.value+"%";
   if(conditionFill)conditionFill.style.width=conditionState.value+"%";
