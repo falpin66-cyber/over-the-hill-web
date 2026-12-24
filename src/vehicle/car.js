@@ -402,9 +402,10 @@ export function createCar(){
  muffler.rotation.x=Math.PI/2;muffler.position.set(.72,.49,-1.35);engineRig.add(muffler);
  const tailPipe=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.42,10),exhaustMat);
  tailPipe.rotation.x=Math.PI/2;tailPipe.position.set(.72,.5,-1.86);engineRig.add(tailPipe);
- root.userData.updateEngine=(dt,rpm=0,throttle=0)=>{
+ root.userData.updateEngine=(dt,rpm=0,throttle=0,temperature=78)=>{
   const load=THREE.MathUtils.clamp(Math.abs(rpm),0,1);
-  fanRig.rotation.z+=dt*(2.5+load*18);
+  const coolingDemand=THREE.MathUtils.clamp((temperature-82)/34,0,1);
+  fanRig.rotation.z+=dt*(2.5+load*18+coolingDemand*13);
   pulleyRig.rotation.x+=dt*(3+load*22)*(throttle>.02?1:.72);
  };
  const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.25,.2,.2),dark);
