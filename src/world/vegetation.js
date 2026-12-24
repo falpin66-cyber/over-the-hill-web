@@ -14,19 +14,19 @@ function makeLeafAtlas(){
 }
 
 function addWind(material,kind){
- const u={time:{value:0},vehicle:{value:new THREE.Vector2(1e4,1e4)},speed:{value:0},detail:{value:1},wetness:{value:0}};
+ const u={time:{value:0},vehicle:{value:new THREE.Vector2(1e4,1e4)},speed:{value:0},detail:{value:1},wetness:{value:0},gust:{value:1}};
  material.onBeforeCompile=s=>{
-  s.uniforms.uTime=u.time;s.uniforms.uVehicle=u.vehicle;s.uniforms.uSpeed=u.speed;s.uniforms.uDetail=u.detail;s.uniforms.uWetness=u.wetness;
-  s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nuniform float uTime; uniform vec2 uVehicle; uniform float uSpeed; uniform float uDetail;");
+  s.uniforms.uTime=u.time;s.uniforms.uVehicle=u.vehicle;s.uniforms.uSpeed=u.speed;s.uniforms.uDetail=u.detail;s.uniforms.uWetness=u.wetness;s.uniforms.uGust=u.gust;
+  s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nuniform float uTime; uniform vec2 uVehicle; uniform float uSpeed; uniform float uDetail; uniform float uGust;");
   s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nuniform float uWetness;");
   s.fragmentShader=s.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(1.0),vec3(0.68,0.76,0.78),uWetness*0.28);");
   s.fragmentShader=s.fragmentShader.replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,0.58,uWetness*0.55);");
   const body=kind==="grass"
-   ?"float w=clamp((position.y+.26)/.52,0.0,1.0); float wave=sin(uTime*1.8+instanceMatrix[3].x*.11+instanceMatrix[3].z*.09); transformed.x+=wave*.12*w; transformed.z+=cos(uTime*1.4+instanceMatrix[3].z*.08)*.07*w; float lod=1.0-smoothstep(92.0*uDetail,148.0*uDetail,length(instanceMatrix[3].xz-uVehicle)); transformed*=max(lod,.001);"
-   :"float w=clamp(position.y+.3,0.0,1.0); float wave=sin(uTime*1.15+instanceMatrix[3].x*.08+instanceMatrix[3].z*.07); vec2 away=instanceMatrix[3].xz-uVehicle; float d=max(length(away),.001); float push=clamp(1.0-d/4.5,0.0,1.0)*uSpeed*.06; transformed.x+=wave*.13*w+away.x/d*push*w; transformed.z+=cos(uTime+instanceMatrix[3].z*.1)*.08*w+away.y/d*push*w; float lod=1.0-smoothstep(118.0*uDetail,168.0*uDetail,length(instanceMatrix[3].xz-uVehicle)); transformed*=max(lod,.001);";
+   ?"float w=clamp((position.y+.26)/.52,0.0,1.0); float wave=sin(uTime*1.8+instanceMatrix[3].x*.11+instanceMatrix[3].z*.09); transformed.x+=wave*.12*w*uGust; transformed.z+=cos(uTime*1.4+instanceMatrix[3].z*.08)*.07*w*uGust; float lod=1.0-smoothstep(92.0*uDetail,148.0*uDetail,length(instanceMatrix[3].xz-uVehicle)); transformed*=max(lod,.001);"
+   :"float w=clamp(position.y+.3,0.0,1.0); float wave=sin(uTime*1.15+instanceMatrix[3].x*.08+instanceMatrix[3].z*.07); vec2 away=instanceMatrix[3].xz-uVehicle; float d=max(length(away),.001); float push=clamp(1.0-d/4.5,0.0,1.0)*uSpeed*.06; transformed.x+=wave*.13*w*uGust+away.x/d*push*w; transformed.z+=cos(uTime+instanceMatrix[3].z*.1)*.08*w*uGust+away.y/d*push*w; float lod=1.0-smoothstep(118.0*uDetail,168.0*uDetail,length(instanceMatrix[3].xz-uVehicle)); transformed*=max(lod,.001);";
   s.vertexShader=s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n"+body);
  };
- material.customProgramCacheKey=()=> "oth-foliage-"+kind+"-wet-lod-v7";return u;
+ material.customProgramCacheKey=()=> "oth-foliage-"+kind+"-wet-lod-gust-v8";return u;
 }
 
 export function createVegetation(scene,heightAt){
@@ -64,6 +64,6 @@ export function createVegetation(scene,heightAt){
  setQuality(1);
  return {setQuality,update(dt,x,z,speed,wetness=0){
   elapsed+=dt;
-  for(const u of [leafUniforms,grassUniforms]){u.time.value=elapsed;u.vehicle.value.set(x,z);u.speed.value=Math.min(Math.abs(speed),14);u.wetness.value=THREE.MathUtils.clamp(wetness,0,1);}
+  for(const u of [leafUniforms,grassUniforms]){u.time.value=elapsed;u.vehicle.value.set(x,z);u.speed.value=Math.min(Math.abs(speed),14);u.wetness.value=THREE.MathUtils.clamp(wetness,0,1);u.gust.value=.78+.22*Math.sin(elapsed*.37)+THREE.MathUtils.clamp(wetness,0,1)*.42;}
  }};
 }
