@@ -250,7 +250,7 @@ function frame(now){
  const timeState=dayNight.update(dt);
  const weatherLabel=weather.update(dt,driving.x,driving.z,timeState);
  car.userData.updateHeadlights(timeState.nightFactor);
- car.userData.updateRearLights(controls.reverse,driving.speed,timeState.nightFactor,controls.brake||controls.hillDescent&&driving.speed>0.5);
+ car.userData.updateRearLights(controls.reverse,driving.speed,timeState.nightFactor,controls.brake||driving.hillDescentBraking);
  car.userData.updateHood(dt);
  car.userData.updateDoors(dt);
  car.userData.updateDashboard(driving.speed,controls.forward?1:0,timeState.nightFactor);
