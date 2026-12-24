@@ -27,6 +27,10 @@ export function createCar(){
    add(new THREE.BoxGeometry(1.72,.8,1.85),glass,[0,1.78,-.15]);
    add(new THREE.BoxGeometry(2.05,.18,1.15),bodyMat,[0,1.48,1.15]);
   }
+  const grilleMat=new THREE.MeshStandardMaterial({color:0x171d1c,metalness:.48,roughness:.58});
+  const trimMat=new THREE.MeshStandardMaterial({color:0x7d8981,metalness:.72,roughness:.3});
+  const lampMat=new THREE.MeshStandardMaterial({color:0xe9e4ca,emissive:0xd9d3ae,emissiveIntensity:.28,roughness:.2});
+  const tailMat=new THREE.MeshStandardMaterial({color:0x742f25,emissive:0x3c100b,emissiveIntensity:.18});
   // Sculpted hood, cabin structure and readable interior details.
   const interiorMat=new THREE.MeshStandardMaterial({color:0x171b1a,roughness:.92});
   const seatMat=new THREE.MeshStandardMaterial({color:0x343936,roughness:.88});
@@ -42,15 +46,15 @@ export function createCar(){
   for(const x of [-.88,.88]){
    add(new THREE.BoxGeometry(.095,.88,.11),bodyMat,[x,1.86,.72]);
    add(new THREE.BoxGeometry(.095,.88,.11),bodyMat,[x,1.86,-1.08]);
-   add(new THREE.BoxGeometry(.075,.72,.075),trimMatPlaceholder,[x,1.82,.73]);
-   add(new THREE.BoxGeometry(.075,.72,.075),trimMatPlaceholder,[x,1.82,-1.08]);
+   add(new THREE.BoxGeometry(.075,.72,.075),trimMat,[x,1.82,.73]);
+   add(new THREE.BoxGeometry(.075,.72,.075),trimMat,[x,1.82,-1.08]);
   }
   add(new THREE.BoxGeometry(1.76,.075,.09),bodyMat,[0,1.48,.76]);
   add(new THREE.BoxGeometry(1.78,.075,.09),bodyMat,[0,1.48,-1.12]);
   // Dashboard, instrument binnacle, seats, console and steering wheel.
   add(new THREE.BoxGeometry(1.62,.22,.28),interiorMat,[0,1.48,.48]);
   add(new THREE.BoxGeometry(.5,.2,.08),rubberMat,[0,1.61,.42]);
-  add(new THREE.BoxGeometry(.3,.16,.08),trimMatPlaceholder,[0,1.62,.36]);
+  add(new THREE.BoxGeometry(.3,.16,.08),trimMat,[0,1.62,.36]);
   add(new THREE.BoxGeometry(.22,.35,.52),interiorMat,[0,1.23,-.02]);
   for(const x of [-.43,.43]){
    const seat=new THREE.Group();
@@ -65,22 +69,18 @@ export function createCar(){
   }
   const steering=new THREE.Mesh(new THREE.TorusGeometry(.22,.025,8,24),rubberMat);
   steering.position.set(-.43,1.62,.28);steering.rotation.y=Math.PI/2;steering.rotation.z=.12;bodyParts.add(steering);
-  add(new THREE.CylinderGeometry(.045,.045,.32,10),trimMatPlaceholder,[-.43,1.49,.28],[0,0,Math.PI/2]);
+  add(new THREE.CylinderGeometry(.045,.045,.32,10),trimMat,[-.43,1.49,.28],[0,0,Math.PI/2]);
   // Visible hood ribs, hinges and door handles add scale cues.
   for(const x of [-.55,.55]){
-   add(new THREE.BoxGeometry(.045,.035,.78),trimMatPlaceholder,[x,1.56,1.29]);
+   add(new THREE.BoxGeometry(.045,.035,.78),trimMat,[x,1.56,1.29]);
    add(new THREE.BoxGeometry(.16,.045,.045),rubberMat,[x,1.57,.79]);
-   add(new THREE.BoxGeometry(.18,.035,.045),trimMatPlaceholder,[x,1.34,-.38]);
+   add(new THREE.BoxGeometry(.18,.035,.045),trimMat,[x,1.34,-.38]);
   }
   // Rear cabin crossbar and interior roll protection.
   for(const x of [-.78,.78]){
-   const bar=add(new THREE.CylinderGeometry(.035,.035,1.55,8),trimMatPlaceholder,[x,1.88,-.15]);
+   const bar=add(new THREE.CylinderGeometry(.035,.035,1.55,8),trimMat,[x,1.88,-.15]);
    bar.rotation.z=Math.PI/2;
   }
-  const grilleMat=new THREE.MeshStandardMaterial({color:0x171d1c,metalness:.48,roughness:.58});
-  const trimMat=new THREE.MeshStandardMaterial({color:0x7d8981,metalness:.72,roughness:.3});
-  const lampMat=new THREE.MeshStandardMaterial({color:0xe9e4ca,emissive:0xd9d3ae,emissiveIntensity:.28,roughness:.2});
-  const tailMat=new THREE.MeshStandardMaterial({color:0x742f25,emissive:0x3c100b,emissiveIntensity:.18});
   add(new THREE.BoxGeometry(.78,.34,.075),grilleMat,[0,1.18,1.94]);
   for(let i=0;i<7;i++)add(new THREE.BoxGeometry(.035,.27,.025),trimMat,[-.29+i*.096,1.18,1.99]);
   for(const x of [-.78,.78]){
