@@ -266,7 +266,7 @@ function frame(now){
  bodyDynamics.update(dt,driving.speed,driving.steer,driving.surface,car.userData.suspensionImpact);
  tireTracks.update(driving.x,driving.z,driving.heading,driving.speed,driving.tireSlip);
  waterSplashes.update(dt,driving.x,driving.z,driving.heading,driving.speed,driving.tireSlip);
- mudSpray.update(dt,driving.x,driving.z,driving.heading,driving.speed);
+ mudSpray.update(dt,driving.x,driving.z,driving.heading,driving.speed,driving.tireSlip);
  car.userData.updateMudVisual(dt,driving.surface,driving.speed,weatherLabel);
  car.userData.updateSurfaceAppearance(dt,weatherLabel,driving.surface);
  dust.update(dt,driving.x,driving.z,driving.heading,driving.speed,driving.surface,weatherLabel,driving.tireSlip);
