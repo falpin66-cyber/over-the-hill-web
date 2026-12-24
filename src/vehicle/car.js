@@ -4,6 +4,9 @@ function nineMarks(){return 9;}
 
 export function createCar(){
  const root=new THREE.Group(),bodyRig=new THREE.Group();
+ // The complete chassis/body assembly must be attached to the vehicle root.
+ // Without this, only wheels and root-level accessories render in the field.
+ root.add(bodyRig);
  root.userData.bodyRig=bodyRig;
  const bodyMat=new THREE.MeshPhysicalMaterial({color:0x9d4f32,metalness:.22,roughness:.46,clearcoat:.58,clearcoatRoughness:.24,reflectivity:.62});
  const dark=new THREE.MeshStandardMaterial({color:0x202827,roughness:.8});
