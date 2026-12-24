@@ -29,7 +29,7 @@ export function createExplorationSystem(scene,heightAt){
   toastTimer=Math.max(0,toastTimer-dt);
   for(const marker of markers){
    const active=!finished&&marker.index===index;
-   marker.group.visible=active||marker.index>index&&!finished;
+   marker.group.visible=active;
    marker.ring.rotation.z+=dt*(active?1.15:.25);
    marker.orb.position.y=7.6+Math.sin(performance.now()*.002+marker.index)*.28;
    marker.group.scale.setScalar(active?1+Math.sin(performance.now()*.004)*.045:1);
@@ -38,8 +38,8 @@ export function createExplorationSystem(scene,heightAt){
    const target=ROUTE[index],distance=Math.hypot(target.x-x,target.z-z);
    if(distance<7.5){
     saved.credits+=250;index++;
-    if(index>=ROUTE.length){finished=true;saved.completed++;message="EXPEDITION COMPLETE · 1,000 CREDITS EARNED";} 
-    else message=`CHECKPOINT SECURED · +250 CREDITS · NEXT: ${ROUTE[index].name}`;
+    if(index>=ROUTE.length){finished=true;saved.completed++;message="EXPEDITION COMPLETE · 1,000 CREDITS EARNED";toastTimer=5;persist();return {name:"ROUTE COMPLETE",distance:0,current:ROUTE.length,total:ROUTE.length,credits:saved.credits,completed:saved.completed,finished:true,message};}
+    message=`CHECKPOINT SECURED · +250 CREDITS · NEXT: ${ROUTE[index].name}`;
     toastTimer=5;persist();
    }
    const next=ROUTE[index];
