@@ -28,12 +28,12 @@ export function createCar(){
  const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.25,.2,.2),dark);
  bumper.position.set(0,.72,1.95);root.add(bumper);
  const suspension={stiffness:34,damping:8.5,maxCompression:.30,maxDroop:.20};
- root.userData.updateWheels=(speed,dt,heightAt,x,z,heading,steer=0)=>{
+ root.userData.updateWheels=(speed,dt,heightAt,x,z,heading,steer=0,surfaceAt=heightAt)=>{
   const c=Math.cos(heading),s=Math.sin(heading);
   for(const wheel of wheels){
    const lx=wheel.pivot.position.x,lz=wheel.pivot.position.z;
    const wx=x+lx*c+lz*s,wz=z-lx*s+lz*c;
-   const localGround=heightAt(wx,wz)-heightAt(x,z);
+   const localGround=surfaceAt(wx,wz)-heightAt(x,z);
    const target=THREE.MathUtils.clamp(localGround,-suspension.maxCompression,suspension.maxDroop);
    const acceleration=(target-wheel.compression)*suspension.stiffness-wheel.velocity*suspension.damping;
    wheel.velocity+=acceleration*dt;
