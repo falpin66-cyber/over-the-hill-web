@@ -107,7 +107,8 @@ function frame(now){
  vegetation.update(dt,driving.x,driving.z,driving.speed);
  const timeState=dayNight.update(dt);
  const weatherLabel=weather.update(dt,driving.x,driving.z,timeState);
- car.userData.updateHeadlights(timeState.nightFactor);\n car.userData.updateEngine(dt,driving.speed/18,controls.forward?1:0);
+ car.userData.updateHeadlights(timeState.nightFactor);
+ car.userData.updateEngine(dt,driving.speed/18,controls.forward?1:0);
  const ground=stepVehicle(driving,controls,dt,heightAt,surfaceAt);
  winch.update(driving,{y:ground},dt);
  car.position.set(driving.x,ground,driving.z);
