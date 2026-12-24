@@ -9,7 +9,7 @@ export function createCar(){
  const dark=new THREE.MeshStandardMaterial({color:0x202827,roughness:.8});
  const glass=new THREE.MeshStandardMaterial({color:0x52676a,metalness:.18,roughness:.2,transparent:true,opacity:.34,depthWrite:false});
  const bodyParts=new THREE.Group();bodyRig.add(bodyParts);
- let hoodPivot=null,hoodOpen=false,doorsOpen=false,dashboardNeedles=[];
+ let hoodPivot=null,hoodOpen=false,doorsOpen=false,dashboardNeedles=[],steeringWheel=null,gaugeFaceMaterial=null,gaugeMarkMaterial=null;
  const buildBody=(model="trailSUV")=>{
   bodyParts.traverse(object=>{if(object.isMesh){object.geometry?.dispose();if(object.material&&!([bodyMat,dark,glass].includes(object.material)))object.material.dispose();}});
   bodyParts.clear();
@@ -80,23 +80,23 @@ export function createCar(){
    seat.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
    bodyParts.add(seat);
   }
-  const steering=new THREE.Mesh(new THREE.TorusGeometry(.22,.025,8,24),rubberMat);
-  steering.position.set(-.43,1.62,.28);steering.rotation.y=Math.PI/2;steering.rotation.z=.12;bodyParts.add(steering);
+  steeringWheel=new THREE.Mesh(new THREE.TorusGeometry(.22,.025,8,24),rubberMat);
+  steeringWheel.position.set(-.43,1.62,.28);steeringWheel.rotation.y=Math.PI/2;steeringWheel.rotation.z=.12;bodyParts.add(steeringWheel);
   add(new THREE.CylinderGeometry(.045,.045,.32,10),trimMat,[-.43,1.49,.28],[0,0,Math.PI/2]);
   // Driver-focused analogue instrument cluster with animated speed and RPM needles.
   dashboardNeedles=[];
-  const gaugeFace=new THREE.MeshStandardMaterial({color:0x101716,metalness:.22,roughness:.52,emissive:0x13201d,emissiveIntensity:.12});
-  const gaugeMark=new THREE.MeshStandardMaterial({color:0xd9dfd4,metalness:.28,roughness:.4,emissive:0x778477,emissiveIntensity:.18});
+  gaugeFaceMaterial=new THREE.MeshStandardMaterial({color:0x101716,metalness:.22,roughness:.52,emissive:0x13201d,emissiveIntensity:.12});
+  gaugeMarkMaterial=new THREE.MeshStandardMaterial({color:0xd9dfd4,metalness:.28,roughness:.4,emissive:0x778477,emissiveIntensity:.18});
   const needleMat=new THREE.MeshStandardMaterial({color:0xe58a4d,emissive:0x8c3214,emissiveIntensity:.35,metalness:.25,roughness:.38});
   for(const [x,label] of [[-.62,"speed"],[-.27,"rpm"]]){
    const gauge=new THREE.Group();gauge.position.set(x,1.68,.625);bodyParts.add(gauge);
    const rim=new THREE.Mesh(new THREE.CylinderGeometry(.112,.112,.035,24),trimMat);
    rim.rotation.x=Math.PI/2;gauge.add(rim);
-   const face=new THREE.Mesh(new THREE.CircleGeometry(.098,24),gaugeFace);
+   const face=new THREE.Mesh(new THREE.CircleGeometry(.098,24),gaugeFaceMaterial);
    face.position.z=.021;gauge.add(face);
    for(let i=0;i< nineMarks();i++){
     const a=-Math.PI*.78+i/(nineMarks()-1)*Math.PI*1.56;
-    const mark=new THREE.Mesh(new THREE.BoxGeometry(.008,.025,.006),gaugeMark);
+    const mark=new THREE.Mesh(new THREE.BoxGeometry(.008,.025,.006),gaugeMarkMaterial);
     mark.position.set(Math.sin(a)*.078,Math.cos(a)*.078,.027);
     mark.rotation.z=-a;gauge.add(mark);
    }
@@ -109,8 +109,8 @@ export function createCar(){
   }
   // Center stack, radio, ventilation outlets and tactile switches.
   add(new THREE.BoxGeometry(.42,.34,.075),rubberMat,[.12,1.43,.48]);
-  add(new THREE.BoxGeometry(.29,.095,.018),gaugeFace,[.12,1.53,.526]);
-  add(new THREE.BoxGeometry(.25,.055,.012),gaugeMark,[.12,1.53,.538]);
+  add(new THREE.BoxGeometry(.29,.095,.018),gaugeFaceMaterial,[.12,1.53,.526]);
+  add(new THREE.BoxGeometry(.25,.055,.012),gaugeMarkMaterial,[.12,1.53,.538]);
   for(const x of [-.015,.255])add(new THREE.BoxGeometry(.075,.075,.025),trimMat,[x,1.40,.53]);
   for(let i=0;i<3;i++)add(new THREE.BoxGeometry(.065,.025,.025),dark,[-.015+i*.13,1.32,.53]);
   // Gear lever and rubber boot.
@@ -195,10 +195,16 @@ export function createCar(){
  root.userData.updateDashboard=(speed,throttle=0,nightFactor=0)=>{
   const velocity=THREE.MathUtils.clamp(Math.abs(speed)/18,0,1);
   const rpm=THREE.MathUtils.clamp(.12+velocity*.62+throttle*.26,0,1);
+  const illumination=THREE.MathUtils.clamp(nightFactor,0,1);
+  gaugeFaceMaterial.emissiveIntensity=.12+illumination*.55;
+  gaugeMarkMaterial.emissiveIntensity=.18+illumination*1.35;
   for(const item of dashboardNeedles){
    const value=item.label==="speed"?velocity:rpm;
    item.pivot.rotation.z=THREE.MathUtils.lerp(Math.PI*.78,-Math.PI*.78,value);
   }
+ };
+ root.userData.updateSteering=steer=>{
+  if(steeringWheel)steeringWheel.rotation.x=THREE.MathUtils.damp(steeringWheel.rotation.x,steer*.72,.24,1/60);
  };
  const wheelMetal=new THREE.MeshStandardMaterial({color:0x9a9b91,metalness:.7,roughness:.3});
  const blackRim=new THREE.MeshStandardMaterial({color:0x242a2a,metalness:.78,roughness:.28});
