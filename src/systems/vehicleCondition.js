@@ -27,6 +27,14 @@ export function createVehicleCondition(){
   if(changed){saveTimer+=dt;if(saveTimer>2){persist();saveTimer=0;}}
   return {value:Math.round(average()),engine:Math.round(parts.engine),tyres:Math.round(parts.tyres),suspension:Math.round(parts.suspension),repairCost:Math.ceil((100-parts.engine)*8+(100-parts.tyres)*5+(100-parts.suspension)*6),wearing:changed};
  }
+ function repairPart(name){
+  if(!Object.prototype.hasOwnProperty.call(parts,name))return {ok:false,cost:0,message:"Komponen tidak dikenal."};
+  const rates={engine:8,tyres:5,suspension:6};
+  const cost=Math.ceil((100-parts[name])*rates[name]);
+  if(cost===0)return {ok:false,cost:0,message:name.toUpperCase()+" sudah dalam kondisi prima."};
+  parts[name]=100;persist();
+  return {ok:true,cost,message:name.toUpperCase()+" DIPERBAIKI · 100%"};
+ }
  function repair(){const cost=Math.ceil((100-parts.engine)*8+(100-parts.tyres)*5+(100-parts.suspension)*6);if(cost===0)return {ok:false,cost:0,message:"Kendaraan sudah dalam kondisi prima."};for(const name of Object.keys(parts))parts[name]=100;persist();return {ok:true,cost,message:"SERVICE SELESAI · ENGINE, TYRES & SUSPENSION 100%"};}
- return {update,repair,get value(){return average();}};
+ return {update,repair,repairPart,get value(){return average();}};
 }
