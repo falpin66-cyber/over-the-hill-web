@@ -101,7 +101,8 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt,weatherIn
  state.z+=Math.cos(state.heading)*state.speed*dt;
  state.x=clamp(state.x,-198,198);
  state.z=clamp(state.z,-198,198);
- state.ground=heightAt(state.x,state.z);
+ // Keep the chassis above both the terrain mesh and sampled rock surfaces.
+ state.ground=surfaceAt(state.x,state.z);
  state.pitch=lerp(state.pitch,Math.atan(slopeForward),Math.min(1,dt*5));
  state.roll=lerp(state.roll,Math.atan(slopeSide),Math.min(1,dt*5));
  return state.ground;
