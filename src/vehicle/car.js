@@ -46,5 +46,21 @@ export function createCar(){
    for(const part of wheel.pivot.children)part.rotation.x=wheel.phase;
   }
  };
+
+ const headlightLens=new THREE.MeshStandardMaterial({color:0xd9e8e5,emissive:0xffffff,emissiveIntensity:.08,roughness:.22});
+ const headlightLights=[];
+ for(const x of [-.68,.68]){
+  const lens=new THREE.Mesh(new THREE.SphereGeometry(.115,12,8),headlightLens);
+  lens.position.set(x,1.43,1.79);bodyRig.add(lens);
+  const target=new THREE.Object3D();target.position.set(x*.9,1.05,25);root.add(target);
+  const lamp=new THREE.SpotLight(0xe4f0ff,0,34,.43,.48,1.35);
+  lamp.position.set(x,1.42,1.78);lamp.target=target;lamp.castShadow=false;root.add(lamp);
+  headlightLights.push(lamp);
+ }
+ root.userData.updateHeadlights=nightFactor=>{
+  const amount=THREE.MathUtils.clamp(nightFactor,0,1);
+  for(const lamp of headlightLights)lamp.intensity=amount*8.5;
+  headlightLens.emissiveIntensity=.08+amount*1.6;
+ };
  return root;
 }
