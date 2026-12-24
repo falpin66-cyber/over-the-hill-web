@@ -34,6 +34,7 @@ const loading=document.querySelector("#loading-screen");
 const status=document.querySelector("#vehicle-status");
 const terrainStatus=document.querySelector("#terrain-status");
 const weatherStatus=document.querySelector("#weather-status");
+const qualityStatus=document.querySelector("#quality-status");
 const expeditionName=document.querySelector("#expedition-name");
 const expeditionMessage=document.querySelector("#expedition-message");
 const expeditionDistance=document.querySelector("#expedition-distance");
@@ -81,8 +82,10 @@ const surfaceAt=createRockSampler(getRockField(),heightAt);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500);
 camera.position.set(0,7,-11);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:innerWidth>700,powerPreference:"high-performance"});
-renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.35:1.75));
+let adaptivePixelRatio=Math.min(devicePixelRatio,innerWidth<700?1.25:1.65);
+renderer.setPixelRatio(adaptivePixelRatio);
 renderer.setSize(innerWidth,innerHeight);
+let frameTimeAverage=16.7,qualityTimer=0;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -193,13 +196,25 @@ function resize(){
  camera.fov=innerWidth/innerHeight<.7?64:58;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.35:1.75));
+ renderer.setPixelRatio(adaptivePixelRatio);
 }
 addEventListener("resize",resize);
 
 function frame(now){
  const dt=Math.min((now-previous)/1000,.04);
  previous=now;
+ frameTimeAverage+=(dt*1000-frameTimeAverage)*.06;
+ qualityTimer+=dt;
+ if(qualityTimer>1.5){
+  const mobile=innerWidth<700,maxRatio=Math.min(devicePixelRatio,mobile?1.25:1.65),minRatio=Math.min(maxRatio,mobile?.85:1);
+  let nextRatio=adaptivePixelRatio;
+  if(frameTimeAverage>23)nextRatio=Math.max(minRatio,adaptivePixelRatio-.1);
+  else if(frameTimeAverage<17.5)nextRatio=Math.min(maxRatio,adaptivePixelRatio+.05);
+  if(Math.abs(nextRatio-adaptivePixelRatio)>.015){
+   adaptivePixelRatio=nextRatio;renderer.setPixelRatio(adaptivePixelRatio);renderer.setSize(innerWidth,innerHeight,false);
+  }
+  qualityTimer=0;
+ }
  vegetation.update(dt,driving.x,driving.z,driving.speed);
  const timeState=dayNight.update(dt);
  const weatherLabel=weather.update(dt,driving.x,driving.z,timeState);
@@ -239,6 +254,7 @@ function frame(now){
   const slope=Math.abs(driving.pitch)*57.2958;
   terrainStatus.textContent=(driving.drivetrain||"4wd").toUpperCase()+" · "+(driving.surface==="MUD"?"MUD · LOW TRACTION":driving.surface==="ROCK"?"ROCKY · SUSPENSION ACTIVE":slope>18?"STEEP GRADE":slope>8?"ROUGH TERRAIN":"ALL-TERRAIN");
   weatherStatus.textContent=weatherLabel;
+  if(qualityStatus)qualityStatus.textContent="AUTO QUALITY · "+adaptivePixelRatio.toFixed(2)+"×";
   const timeStatus=document.querySelector("#time-status");
   if(timeStatus)timeStatus.textContent=timeState.label;
   if(expeditionName)expeditionName.textContent=expeditionState.name;
