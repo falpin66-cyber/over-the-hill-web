@@ -1,0 +1,3 @@
+import {clamp,lerp} from "../utils/math.js";
+export function createDrivingState(){return {speed:0,steer:0,heading:0,x:0,z:0};}
+export function stepVehicle(state,input,dt,heightAt){const throttle=(input.forward?1:0)-(input.reverse?1:0);state.speed=lerp(state.speed,throttle*13,Math.min(1,dt*(throttle?1.5:2.4)));state.steer=lerp(state.steer,(input.left?1:0)-(input.right?1:0),Math.min(1,dt*4));state.heading+=state.steer*(state.speed/13)*dt*1.35;state.x+=Math.sin(state.heading)*state.speed*dt;state.z+=Math.cos(state.heading)*state.speed*dt;state.x=clamp(state.x,-190,190);state.z=clamp(state.z,-190,190);return heightAt(state.x,state.z);}
