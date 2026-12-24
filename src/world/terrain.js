@@ -32,5 +32,13 @@ export function createTerrain(scene){
  const maps=makeSurfaceMaps();
  const material=new THREE.MeshStandardMaterial({map:maps.color,roughnessMap:maps.rough,bumpMap:maps.bump,bumpScale:.19,roughness:.96,metalness:0});
  const mesh=new THREE.Mesh(g,material);mesh.receiveShadow=true;scene.add(mesh);
- return {mesh,heightAt,material};
+ function setQuality(detail=1){
+  const factor=THREE.MathUtils.clamp(detail,.45,1.15);
+  maps.color.anisotropy=Math.max(1,Math.round(8*factor));
+  maps.rough.anisotropy=Math.max(1,Math.round(4*factor));
+  maps.bump.anisotropy=Math.max(1,Math.round(4*factor));
+  material.bumpScale=.19*factor;
+ }
+ setQuality(1);
+ return {mesh,heightAt,material,setQuality};
 }
