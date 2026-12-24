@@ -84,4 +84,5 @@ export function createEnvironment(scene,heightAt){
   dummy.updateMatrix();puddles.setMatrixAt(i,dummy.matrix);
  }
  puddles.instanceMatrix.needsUpdate=true;scene.add(puddles);
+ return {puddleMaterial:waterMat,mudMaterial:mudMat};
 }
