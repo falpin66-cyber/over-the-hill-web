@@ -170,7 +170,7 @@ export function createCar(){
    wheel.shockRod.position.y=.62+travel*.72;
    if(wheel.front)wheel.pivot.rotation.y=steer*.38;
    wheel.phase+=speed*dt/.48;
-   for(const part of wheel.pivot.children)part.rotation.x=wheel.phase;
+   for(const part of wheel.pivot.children)part.rotation.x=wheel.phase+(part.userData.rotationOffsetX??0);
   }
  };
  root.userData.applyModification=(key,value)=>{
@@ -195,7 +195,7 @@ export function createCar(){
      const a=i/count*Math.PI*2;
      const block=new THREE.Mesh(new THREE.BoxGeometry(cfg.width*.78,.13,.075),dark);
      block.position.set(0,Math.sin(a)*(cfg.radius-.012),Math.cos(a)*(cfg.radius-.012));
-     block.rotation.x=-a;block.castShadow=true;block.receiveShadow=true;
+     block.rotation.x=-a;block.userData.rotationOffsetX=-a;block.castShadow=true;block.receiveShadow=true;
      wheel.pivot.add(block);wheel.lugs.push(block);
     }
     for(const ring of wheel.beadRings)ring.position.x=Math.sign(ring.position.x)*(cfg.width*.5+.012);
