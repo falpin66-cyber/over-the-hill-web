@@ -195,7 +195,7 @@ document.querySelectorAll("[data-mod]").forEach(button=>button.addEventListener(
 }));
 for(const button of document.querySelectorAll("[data-mod]"))if(garageMods[button.dataset.mod]===button.dataset.value)button.classList.add("active");
 refreshGarageShop();
-function toggleWinch(){const enabled=winch.toggle(driving);winchButton?.classList.toggle("pressed",enabled);winchButton?.setAttribute("aria-pressed",String(enabled));}
+function toggleWinch(){const enabled=winch.toggle(driving);winchButton?.classList.toggle("pressed",enabled);winchButton?.setAttribute("aria-pressed",String(enabled));if(winchButton)winchButton.textContent=enabled?"WINCH ACTIVE":"WINCH";}
 winchButton?.addEventListener("click",toggleWinch);
 addEventListener("keydown",e=>{if(e.code==="KeyE"&&!e.repeat){toggleWinch();e.preventDefault();}});
 let previous=performance.now();
@@ -264,6 +264,7 @@ function frame(now){
  const ground=stepVehicle(driving,controls,dt,heightAt,surfaceAt);
  car.userData.updateSteering(driving.steer,dt);
  winch.update(driving,{y:ground},dt);
+  if(!winch.active&&winchButton?.getAttribute("aria-pressed")==="true"){winchButton.classList.remove("pressed");winchButton.setAttribute("aria-pressed","false");winchButton.textContent="WINCH";}
  car.position.set(driving.x,ground,driving.z);
  car.rotation.set(driving.pitch,driving.heading, -driving.roll,"YXZ");
  car.userData.updateWheels(driving.speed,dt,heightAt,driving.x,driving.z,driving.heading,driving.steer,surfaceAt);
