@@ -19,7 +19,7 @@ export function createDayNightSystem(scene,lights){
  };
  const hemiDay=2.1,sunDay=2.5;
  const state={daylight:1,nightFactor:0,background:colors.day.clone(),fogColor:colors.fogDay.clone(),hemiIntensity:hemiDay,sunIntensity:sunDay,label:"DAY"};
- let elapsed=0;
+ let elapsed=duration*.375;
  function blend(a,b,t){return a.clone().lerp(b,smooth(t));}
  return {
   restToMorning(){elapsed=duration*.25;},
