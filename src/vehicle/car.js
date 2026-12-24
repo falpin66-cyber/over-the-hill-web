@@ -30,6 +30,7 @@ export function createCar(){
  const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.25,.2,.2),dark);
  bumper.position.set(0,.72,1.95);bodyRig.add(bumper);
  const suspension={stiffness:34,damping:8.5,maxCompression:.30,maxDroop:.20};
+ let tireBaseY=.55,liftHeight=0;
  root.userData.updateWheels=(speed,dt,heightAt,x,z,heading,steer=0,surfaceAt=heightAt)=>{
   const c=Math.cos(heading),s=Math.sin(heading);
   for(const wheel of wheels){
@@ -56,7 +57,8 @@ export function createCar(){
    const cfg=configs[value]??configs.standard;
    suspension.maxCompression=value==="mudterrain"?.34:.30;
    for(const wheel of wheels){
-    wheel.baseY=cfg.baseY;
+    tireBaseY=cfg.baseY;
+    wheel.baseY=tireBaseY+liftHeight;
     wheel.tire.geometry.dispose();wheel.tire.geometry=new THREE.CylinderGeometry(cfg.radius,cfg.radius,cfg.width,28);
     wheel.tread.geometry.dispose();wheel.tread.geometry=new THREE.TorusGeometry(cfg.radius*.91,.045+(cfg.lug*.22),5,28);
     wheel.hub.position.x=0;wheel.hub.geometry.dispose();wheel.hub.geometry=new THREE.CylinderGeometry(value==="mudterrain"?.205:.19,value==="mudterrain"?.205:.19,cfg.width+.015,20);
@@ -79,9 +81,9 @@ export function createCar(){
    for(const wheel of wheels){wheel.hub.material=mat;wheel.hub.scale.setScalar(value==="beadlock"?1.13:1);}
   }
   if(key==="lift"){
-   const lift=value==="high"? .18:value==="medium"?.09:0;
-   for(const wheel of wheels)wheel.baseY=(wheel.baseY>=.64?.65:wheel.baseY>=.59?.60:.55)+lift;
-   bodyRig.position.y=lift;
+   liftHeight=value==="high"?.18:value==="medium"?.09:0;
+   for(const wheel of wheels)wheel.baseY=tireBaseY+liftHeight;
+   bodyRig.position.y=liftHeight;
   }
   if(key==="engine")root.userData.dieselEnabled=value==="diesel";
   root.userData.modifications={...(root.userData.modifications??{}),[key]:value};
