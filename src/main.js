@@ -8,6 +8,7 @@ import {createDrivingState,stepVehicle} from "./vehicle/physics.js";
 import {updateCamera} from "./systems/camera.js";
 import {createControls} from "./ui/controls.js";
 import {createAudio} from "./systems/audio.js";
+import {createWinch} from "./vehicle/winch.js";
 
 const canvas=document.querySelector("#game-canvas");
 const loading=document.querySelector("#loading-screen");
@@ -34,6 +35,11 @@ scene.add(car);
 const controls=createControls();
 const driving=createDrivingState();
 const audio=createAudio();
+const winch=createWinch(scene,heightAt);
+const winchButton=document.querySelector("#winch-button");
+function toggleWinch(){const enabled=winch.toggle(driving);winchButton?.classList.toggle("pressed",enabled);winchButton?.setAttribute("aria-pressed",String(enabled));}
+winchButton?.addEventListener("click",toggleWinch);
+addEventListener("keydown",e=>{if(e.code==="KeyE"&&!e.repeat){toggleWinch();e.preventDefault();}});
 let previous=performance.now();
 let statusTimer=0;
 
@@ -50,6 +56,7 @@ function frame(now){
  const dt=Math.min((now-previous)/1000,.04);
  previous=now;
  const ground=stepVehicle(driving,controls,dt,heightAt);
+ winch.update(driving,{y:ground},dt);
  car.position.set(driving.x,ground,driving.z);
  car.rotation.set(driving.pitch,driving.heading, -driving.roll,"YXZ");
  car.userData.updateWheels(driving.speed,dt,heightAt,driving.x,driving.z,driving.heading);
