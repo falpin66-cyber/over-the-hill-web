@@ -1,5 +1,5 @@
 export function createAudio(){
- let ctx=null,master=null,engineGain=null,gravelGain=null,rainGain=null,oscA=null,oscB=null,gravelSource=null,gravelFilter=null,rainFilter=null,engineLfo=null,engineLfoDepth=null;
+ let ctx=null,master=null,engineGain=null,gravelGain=null,rainGain=null,squealGain=null,squealOsc=null,oscA=null,oscB=null,gravelSource=null,gravelFilter=null,rainFilter=null,squealFilter=null,engineLfo=null,engineLfoDepth=null;
  let started=false;
  const smooth=(param,value,time=.12)=>param.setTargetAtTime(value,ctx.currentTime,time);
  function start(){
@@ -24,12 +24,17 @@ export function createAudio(){
    gravelSource.connect(gravelFilter);gravelFilter.connect(gravelGain);gravelGain.connect(master);
    rainFilter=ctx.createBiquadFilter();rainFilter.type="highpass";rainFilter.frequency.value=1500;
    rainGain=ctx.createGain();rainGain.gain.value=0;
-   gravelSource.connect(rainFilter);rainFilter.connect(rainGain);rainGain.connect(master);gravelSource.start();
+   gravelSource.connect(rainFilter);rainFilter.connect(rainGain);rainGain.connect(master);
+   squealFilter=ctx.createBiquadFilter();squealFilter.type="bandpass";squealFilter.frequency.value=1250;squealFilter.Q.value=5;
+   squealGain=ctx.createGain();squealGain.gain.value=0;
+   squealOsc=ctx.createOscillator();squealOsc.type="sawtooth";squealOsc.frequency.value=1250;
+   squealOsc.connect(squealFilter);squealFilter.connect(squealGain);squealGain.connect(master);squealOsc.start();
+   gravelSource.start();
    started=true;
   }
   if(ctx.state==="suspended")ctx.resume();
  }
- function update(speed=0,throttle=0,drivetrain="4wd",surface="ROAD",diesel=false,reverse=false,weather="CLEAR"){
+ function update(speed=0,throttle=0,drivetrain="4wd",surface="ROAD",diesel=false,reverse=false,weather="CLEAR",tireSlip=0){
   if(!ctx||!started||ctx.state!=="running")return;
   const velocity=Math.min(1,Math.abs(speed)/22);
   const load=Math.max(0,Math.min(1,throttle));
@@ -41,6 +46,11 @@ export function createAudio(){
   const surfaceLevel=surface==="MUD"?.018:surface==="ROCK"?.03:.009;
   smooth(gravelGain.gain,surfaceLevel*velocity*(reverse?.72:1),.2);
   smooth(gravelFilter.frequency,500+velocity*1500,.2);
+  const slip=Math.max(0,Math.min(1,Number(tireSlip)||0));
+  const squeal=slip>.24?Math.pow((slip-.24)/.76,1.35)*(.35+velocity*.65):0;
+  smooth(squealOsc.frequency,920+slip*1050+velocity*380,.08);
+  smooth(squealFilter.frequency,1050+slip*1150,.1);
+  smooth(squealGain.gain,squeal*.055,.07);
   smooth(rainGain.gain,weather==="RAIN"?.022:weather==="OVERCAST"?.002:0,.5);
   smooth(master.gain,diesel?.34:.42,.25);
  }
