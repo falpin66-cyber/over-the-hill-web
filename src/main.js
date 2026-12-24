@@ -118,7 +118,10 @@ canvas.addEventListener("pointerdown",event=>{if(!inspectionView)return;inspecti
 canvas.addEventListener("pointermove",event=>{if(!inspectionView||inspectionPointer!==event.pointerId)return;const dx=event.clientX-lastPointerX,dy=event.clientY-lastPointerY;lastPointerX=event.clientX;lastPointerY=event.clientY;driving.inspectionYaw=(driving.inspectionYaw||0)-dx*.008;driving.inspectionPitch=THREE.MathUtils.clamp((driving.inspectionPitch??.34)+dy*.006,.08,1.05);});
 const stopInspectionDrag=event=>{if(inspectionPointer===event.pointerId)inspectionPointer=null;};
 canvas.addEventListener("pointerup",stopInspectionDrag);canvas.addEventListener("pointercancel",stopInspectionDrag);
-graphicsToggle?.addEventListener("click",()=>{const open=graphicsPanel.hidden;graphicsPanel.hidden=!open;graphicsToggle.setAttribute("aria-expanded",String(open));});\ndocument.querySelector("#graphics-close")?.addEventListener("click",()=>{graphicsPanel.hidden=true;graphicsToggle?.setAttribute("aria-expanded","false");});\ndocument.querySelectorAll("[data-quality]").forEach(button=>button.addEventListener("click",()=>setGraphicsQuality(button.dataset.quality)));\nconst garagePanel=document.querySelector("#garage-panel");
+graphicsToggle?.addEventListener("click",()=>{const open=graphicsPanel.hidden;graphicsPanel.hidden=!open;graphicsToggle.setAttribute("aria-expanded",String(open));});
+document.querySelector("#graphics-close")?.addEventListener("click",()=>{graphicsPanel.hidden=true;graphicsToggle?.setAttribute("aria-expanded","false");});
+document.querySelectorAll("[data-quality]").forEach(button=>button.addEventListener("click",()=>setGraphicsQuality(button.dataset.quality)));
+const garagePanel=document.querySelector("#garage-panel");
 const garageFeedback=document.querySelector("#garage-feedback");
 const garageWallet=document.querySelector("#garage-wallet");
 const conditionReadout=document.querySelector("#condition-readout");
@@ -194,14 +197,35 @@ addEventListener("keydown",e=>{if(e.code==="KeyE"&&!e.repeat){toggleWinch();e.pr
 let previous=performance.now();
 let statusTimer=0;
 
-function setGraphicsQuality(mode){\n graphicsQuality=graphicsProfiles[mode]?mode:"auto";\n if(graphicsQuality==="auto"){\n  adaptivePixelRatio=Math.min(devicePixelRatio,innerWidth<700?1.25:1.65);\n  renderer.shadowMap.enabled=true;\n  vegetation.setQuality(1);\n  if(graphicsDescription)graphicsDescription.textContent="Automatically balances image quality and performance.";\n }else{\n  const profile=graphicsProfiles[graphicsQuality];\n  adaptivePixelRatio=Math.min(devicePixelRatio,profile.ratio*(innerWidth<700?.88:1));\n  renderer.shadowMap.enabled=profile.shadows;\n  vegetation.setQuality(profile.detail);\n  if(graphicsDescription)graphicsDescription.textContent=profile.description;\n }\n renderer.setPixelRatio(adaptivePixelRatio);renderer.setSize(innerWidth,innerHeight,false);\n if(graphicsToggle)graphicsToggle.textContent="GRAPHICS · "+(graphicsQuality==="auto"?"AUTO":graphicsQuality.toUpperCase());\n document.querySelectorAll("[data-quality]").forEach(button=>button.classList.toggle("active",button.dataset.quality===graphicsQuality));\n try{localStorage.setItem("oth-graphics-quality",graphicsQuality);}catch{}\n}\ntry{graphicsQuality=localStorage.getItem("oth-graphics-quality")||"auto";}catch{graphicsQuality="auto";}\nfunction resize(){
+function setGraphicsQuality(mode){
+ graphicsQuality=graphicsProfiles[mode]?mode:"auto";
+ if(graphicsQuality==="auto"){
+  adaptivePixelRatio=Math.min(devicePixelRatio,innerWidth<700?1.25:1.65);
+  renderer.shadowMap.enabled=true;
+  vegetation.setQuality(1);
+  if(graphicsDescription)graphicsDescription.textContent="Automatically balances image quality and performance.";
+ }else{
+  const profile=graphicsProfiles[graphicsQuality];
+  adaptivePixelRatio=Math.min(devicePixelRatio,profile.ratio*(innerWidth<700?.88:1));
+  renderer.shadowMap.enabled=profile.shadows;
+  vegetation.setQuality(profile.detail);
+  if(graphicsDescription)graphicsDescription.textContent=profile.description;
+ }
+ renderer.setPixelRatio(adaptivePixelRatio);renderer.setSize(innerWidth,innerHeight,false);
+ if(graphicsToggle)graphicsToggle.textContent="GRAPHICS · "+(graphicsQuality==="auto"?"AUTO":graphicsQuality.toUpperCase());
+ document.querySelectorAll("[data-quality]").forEach(button=>button.classList.toggle("active",button.dataset.quality===graphicsQuality));
+ try{localStorage.setItem("oth-graphics-quality",graphicsQuality);}catch{}
+}
+try{graphicsQuality=localStorage.getItem("oth-graphics-quality")||"auto";}catch{graphicsQuality="auto";}
+function resize(){
  camera.aspect=innerWidth/innerHeight;
  camera.fov=innerWidth/innerHeight<.7?64:58;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
  renderer.setPixelRatio(adaptivePixelRatio);
 }
-addEventListener("resize",resize);\nsetGraphicsQuality(graphicsQuality);
+addEventListener("resize",resize);
+setGraphicsQuality(graphicsQuality);
 
 function frame(now){
  const dt=Math.min((now-previous)/1000,.04);
