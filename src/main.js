@@ -52,6 +52,7 @@ function frame(now){
  const ground=stepVehicle(driving,controls,dt,heightAt);
  car.position.set(driving.x,ground,driving.z);
  car.rotation.set(driving.pitch,driving.heading, -driving.roll,"YXZ");
+ car.userData.updateWheels(driving.speed,dt,heightAt,driving.x,driving.z,driving.heading);
  updateCamera(camera,car,dt);
  renderer.render(scene,camera);
  statusTimer-=dt;
