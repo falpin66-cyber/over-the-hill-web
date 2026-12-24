@@ -85,7 +85,7 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:innerWidth>700,powerPre
 let adaptivePixelRatio=Math.min(devicePixelRatio,innerWidth<700?1.25:1.65);
 let graphicsQuality="auto";
 const graphicsToggle=document.querySelector("#graphics-toggle"),graphicsPanel=document.querySelector("#graphics-panel"),graphicsDescription=document.querySelector("#graphics-description");
-const graphicsProfiles={low:{ratio:.78,shadows:false,shadowSize:512,detail:.62,fogScale:.76,rainCount:140,label:"LOW · PERFORMANCE",description:"Lowest render resolution, shorter view distance, fewer rain particles, simplified distant foliage and shadows disabled."},medium:{ratio:1,shadows:true,shadowSize:1024,detail:.82,fogScale:.88,rainCount:240,label:"MEDIUM · BALANCED",description:"Balanced resolution, medium view distance, moderate rain particles and reduced distant foliage detail."},high:{ratio:1.35,shadows:true,shadowSize:2048,detail:1,fogScale:1,rainCount:340,label:"HIGH · QUALITY",description:"Higher render resolution, long view distance, denser rain particles, full foliage distance and dynamic shadows."},ultra:{ratio:1.75,shadows:true,shadowSize:3072,detail:1.18,fogScale:1.08,rainCount:420,label:"ULTRA · MAXIMUM",description:"Maximum supported render resolution, longest view distance, full rain effects, full foliage distance and high-resolution shadows. Performance depends on your device."}};
+const graphicsProfiles={low:{ratio:.78,shadows:false,shadowSize:512,detail:.62,environmentDetail:.42,fogScale:.76,rainCount:140,label:"LOW · PERFORMANCE",description:"Lowest render resolution, shorter view distance, fewer rain particles, simplified distant foliage and shadows disabled."},medium:{ratio:1,shadows:true,shadowSize:1024,detail:.82,environmentDetail:.68,fogScale:.88,rainCount:240,label:"MEDIUM · BALANCED",description:"Balanced resolution, medium view distance, moderate rain particles and reduced distant foliage detail."},high:{ratio:1.35,shadows:true,shadowSize:2048,detail:1,environmentDetail:.9,fogScale:1,rainCount:340,label:"HIGH · QUALITY",description:"Higher render resolution, long view distance, denser rain particles, full foliage distance and dynamic shadows."},ultra:{ratio:1.75,shadows:true,shadowSize:3072,detail:1.18,environmentDetail:1,fogScale:1.08,rainCount:420,label:"ULTRA · MAXIMUM",description:"Maximum supported render resolution, longest view distance, full rain effects, full foliage distance and high-resolution shadows. Performance depends on your device."}};
 renderer.setPixelRatio(adaptivePixelRatio);
 renderer.setSize(innerWidth,innerHeight);
 let frameTimeAverage=16.7,qualityTimer=0;
@@ -203,14 +203,14 @@ function setGraphicsQuality(mode){
   adaptivePixelRatio=Math.min(devicePixelRatio,innerWidth<700?1.25:1.65);
   renderer.shadowMap.enabled=true;
   skyLights.sun.shadow.mapSize.set(2048,2048);skyLights.sun.shadow.needsUpdate=true;
-  vegetation.setQuality(1);weather.setQuality({fogScale:1,rainCount:420});
+  vegetation.setQuality(1);environmentMaterials.setQuality(1);weather.setQuality({fogScale:1,rainCount:420});
   if(graphicsDescription)graphicsDescription.textContent="Automatically balances image quality and performance.";
  }else{
   const profile=graphicsProfiles[graphicsQuality];
   adaptivePixelRatio=Math.min(devicePixelRatio,profile.ratio*(innerWidth<700?.88:1));
   renderer.shadowMap.enabled=profile.shadows;
   skyLights.sun.shadow.mapSize.set(profile.shadowSize,profile.shadowSize);skyLights.sun.shadow.needsUpdate=true;
-  vegetation.setQuality(profile.detail);weather.setQuality(profile);
+  vegetation.setQuality(profile.detail);environmentMaterials.setQuality(profile.environmentDetail);weather.setQuality(profile);
   if(graphicsDescription)graphicsDescription.textContent=profile.description;
  }
  renderer.setPixelRatio(adaptivePixelRatio);renderer.setSize(innerWidth,innerHeight,false);
