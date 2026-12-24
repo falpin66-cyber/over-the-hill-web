@@ -19,28 +19,31 @@ export function createDust(scene,heightAt){
  const dummy=new THREE.Object3D();
  let cursor=0,emitClock=0;
  const wheels=[[-1.08,-1.25],[1.08,-1.25],[-1.08,1.25],[1.08,1.25]];
- function spawn(x,z,heading,speed,wheelIndex){
-  for(let n=0;n<3;n++){
+ function spawn(x,z,heading,speed,wheelIndex,slip=0){
+  const count=3+Math.round(Math.max(0,Math.min(1,slip))*3);
+  for(let n=0;n<count;n++){
    const p=particles[cursor];const id=cursor;cursor=(cursor+1)%capacity;
    const seed=id*97+wheelIndex*719+n*31;
    const angle=random01(seed+3)*Math.PI*2;
-   p.active=true;p.life=p.maxLife=.65+random01(seed+7)*.8;
+   p.active=true;p.life=p.maxLife=.65+random01(seed+7)*.8+slip*.28;
    p.x=x;p.y=heightAt(x,z)+.12;p.z=z;
    p.vx=Math.cos(angle)*(.25+random01(seed+11)*.65)-Math.sin(heading)*speed*.075;
    p.vz=Math.sin(angle)*(.25+random01(seed+13)*.65)+Math.cos(heading)*speed*.075;
-   p.vy=.35+random01(seed+17)*.65;p.size=.65+random01(seed+19)*.8;
+   p.vy=.35+random01(seed+17)*.65+slip*.55;p.size=.65+random01(seed+19)*.8+slip*.45;
   }
  }
- return {update(dt,x,z,heading,speed,surface,weatherLabel){
+ return {update(dt,x,z,heading,speed,surface,weatherLabel,tireSlip=0){
+  const slip=Math.max(0,Math.min(1,Number(tireSlip)||0));
   const dry=weatherLabel==="CLEAR"&&surface!=="MUD";
-  if(dry&&Math.abs(speed)>3.5){
-   emitClock+=dt*(2.5+Math.min(Math.abs(speed)*.12,2.2));
+  const dustyMotion=dry&&(Math.abs(speed)>3.5||(slip>.38&&Math.abs(speed)>1.6));
+  if(dustyMotion){
+   emitClock+=dt*(2.5+Math.min(Math.abs(speed)*.12,2.2)+slip*2.8);
    while(emitClock>=.16){
     emitClock-=.16;
     const c=Math.cos(heading),s=Math.sin(heading);
     for(let i=0;i<wheels.length;i++){
      const [lx,lz]=wheels[i],wx=x+lx*c+lz*s,wz=z-lx*s+lz*c;
-     spawn(wx,wz,heading,speed,i);
+     spawn(wx,wz,heading,speed,i,slip);
     }
    }
   }else emitClock=0;
