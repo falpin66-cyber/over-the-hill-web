@@ -69,7 +69,11 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  const lowRange=drivetrain==="4lo";
  const engineHealth=.62+.38*Math.pow(engineHealthValue,1.4);
  const thermalPower=clamp(Number(state.overheatFactor??1),.55,1);
- const engineAcceleration=throttle*(input.reverse?7.5:10.5)*traction*stagePower*engineHealth*thermalPower*(lowRange?1.32:1);
+ const previousSlip=clamp(Number(state.tireSlip)||0,0,1);
+ const tractionControl=state.tractionControl!==false;
+ const tractionControlFactor=tractionControl?clamp(1-Math.max(0,previousSlip-.22)*1.35,.55,1):1;
+ const engineAcceleration=throttle*(input.reverse?7.5:10.5)*traction*stagePower*engineHealth*thermalPower*tractionControlFactor*(lowRange?1.32:1);
+ state.tractionControlCut=tractionControl?1-tractionControlFactor:0;
  const drag=state.speed*(Math.abs(state.speed)>.2?(mud?1.12:rockContact?.94:.72):2.2);
  state.speed+=(engineAcceleration+gravityAlongSlope-drag)*dt;
  const stageTopSpeed=[17,18.5,20.5,23][stage-1]*(.82+.18*engineHealthValue)*(lowRange?.48:1);
