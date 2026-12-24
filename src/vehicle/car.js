@@ -27,6 +27,25 @@ export function createCar(){
    add(new THREE.BoxGeometry(1.72,.8,1.85),glass,[0,1.78,-.15]);
    add(new THREE.BoxGeometry(2.05,.18,1.15),bodyMat,[0,1.48,1.15]);
   }
+  const grilleMat=new THREE.MeshStandardMaterial({color:0x171d1c,metalness:.48,roughness:.58});
+  const trimMat=new THREE.MeshStandardMaterial({color:0x7d8981,metalness:.72,roughness:.3});
+  const lampMat=new THREE.MeshStandardMaterial({color:0xe9e4ca,emissive:0xd9d3ae,emissiveIntensity:.28,roughness:.2});
+  const tailMat=new THREE.MeshStandardMaterial({color:0x742f25,emissive:0x3c100b,emissiveIntensity:.18});
+  add(new THREE.BoxGeometry(.78,.34,.075),grilleMat,[0,1.18,1.94]);
+  for(let i=0;i<7;i++)add(new THREE.BoxGeometry(.035,.27,.025),trimMat,[-.29+i*.096,1.18,1.99]);
+  for(const x of [-.78,.78]){
+   add(new THREE.CylinderGeometry(.145,.145,.07,16),trimMat,[x,1.39,1.91],[Math.PI/2,0,0]);
+   add(new THREE.SphereGeometry(.12,16,10),lampMat,[x,1.39,1.955]);
+   add(new THREE.BoxGeometry(.12,.12,.18),dark,[x*1.22,1.76,.66]);
+   add(new THREE.BoxGeometry(.055,.06,.12),trimMat,[x*1.22,1.84,.66]);
+   add(new THREE.BoxGeometry(.12,.22,.07),tailMat,[x*.88,1.12,-2.0]);
+   add(new THREE.BoxGeometry(.12,.12,.07),trimMat,[x*.88,1.29,-2.0]);
+   add(new THREE.BoxGeometry(.12,.12,2.1),dark,[x*1.02,.68,-.05]);
+   const flare=new THREE.Mesh(new THREE.TorusGeometry(.56,.065,7,24),dark);
+   flare.rotation.y=Math.PI/2;flare.position.set(x*1.01,.62,x>0?1.25:-1.25);flare.castShadow=true;bodyParts.add(flare);
+  }
+  add(new THREE.BoxGeometry(1.95,.11,.08),trimMat,[0,.78,2.03]);
+  add(new THREE.BoxGeometry(1.95,.1,.08),trimMat,[0,.78,-2.02]);
   root.userData.vehicleModel=model;
  };
  buildBody();
