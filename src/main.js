@@ -11,6 +11,7 @@ import {createAudio} from "./systems/audio.js";
 import {createWinch} from "./vehicle/winch.js";
 import {createTireTracks} from "./world/tireTracks.js";
 import {createWaterSplashes} from "./world/waterSplashes.js";
+import {createMudSpray} from "./world/mudSpray.js";
 
 const canvas=document.querySelector("#game-canvas");
 const loading=document.querySelector("#loading-screen");
@@ -22,6 +23,7 @@ const {heightAt}=createTerrain(scene);
 createEnvironment(scene,heightAt);
 const tireTracks=createTireTracks(scene,heightAt);
 const waterSplashes=createWaterSplashes(scene,heightAt);
+const mudSpray=createMudSpray(scene,heightAt);
 
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500);
 camera.position.set(0,7,-11);
@@ -66,6 +68,7 @@ function frame(now){
  car.userData.updateWheels(driving.speed,dt,heightAt,driving.x,driving.z,driving.heading);
  tireTracks.update(driving.x,driving.z,driving.heading,driving.speed);
  waterSplashes.update(dt,driving.x,driving.z,driving.heading,driving.speed);
+ mudSpray.update(dt,driving.x,driving.z,driving.heading,driving.speed);
  updateCamera(camera,car,dt);
  renderer.render(scene,camera);
  statusTimer-=dt;
