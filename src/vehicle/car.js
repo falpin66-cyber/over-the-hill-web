@@ -86,6 +86,7 @@ export function createCar(){
    bodyRig.position.y=liftHeight;
   }
   if(key==="engine")root.userData.dieselEnabled=value==="diesel";
+  if(key==="engineStage")root.userData.engineStage=THREE.MathUtils.clamp(Number(value)||1,1,4);
   root.userData.modifications={...(root.userData.modifications??{}),[key]:value};
  };
  const headlightLens=new THREE.MeshStandardMaterial({color:0xd9e8e5,emissive:0xffffff,emissiveIntensity:.08,roughness:.22});
