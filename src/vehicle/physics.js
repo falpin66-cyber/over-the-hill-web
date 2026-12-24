@@ -55,7 +55,8 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  const gravityAlongSlope=-slopeForward*9.81;
  const baseTraction=clamp(1-Math.abs(slopeForward)*.48,.42,1);
  const drivetrain=state.drivetrain||"4wd";
- const driveGrip=drivetrain==="2wd"?(mud?.52:rockContact?.72:.88):drivetrain==="4lo"?1.18:1;
+ const diffLock=!!state.differentialLock&&drivetrain!=="2wd";
+ const driveGrip=(drivetrain==="2wd"?(mud?.52:rockContact?.72:.88):drivetrain==="4lo"?1.18:1)*(diffLock?(mud||rockContact?1.22:1.04):1);
  const tireHealth=clamp(Number(state.tireHealth??1),0,1);
  const suspensionHealth=clamp(Number(state.suspensionHealth??1),0,1);
  const engineHealthValue=clamp(Number(state.engineHealth??state.vehicleCondition??1),0,1);
@@ -78,11 +79,11 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  if(!throttle&&Math.abs(state.speed)<.16)state.speed=0;
  const steerTarget=(input.left?1:0)-(input.right?1:0);
  const speedFactor=clamp(Math.abs(state.speed)/5,0,1);
- const steeringGrip=clamp(wheelTraction+.12, .68, 1)*(.62+.38*tireGrip)*(.74+.26*suspensionGrip);
+ const steeringGrip=clamp(wheelTraction+.12, .68, 1)*(.62+.38*tireGrip)*(.74+.26*suspensionGrip)*(diffLock?.84:1);
  const suspensionInstability=(1-suspensionHealth)*.12;
  const steeringResponse=5*(.72+.28*suspensionGrip);
  state.steer=lerp(state.steer,steerTarget,Math.min(1,dt*steeringResponse));
- state.tireSlip=clamp((input.brake&&speedFactor>.12?.18:0)+Math.abs(state.steer)*speedFactor*(.16+(1-steeringGrip)*2.1)+(1-wheelTraction)*.2+contactSpread*.16+(mud&&speedFactor>.2?.12:0),0,1);
+ state.tireSlip=clamp((input.brake&&speedFactor>.12?.18:0)+Math.abs(state.steer)*speedFactor*(.16+(1-steeringGrip)*2.1)+(1-wheelTraction)*.2+contactSpread*.16+(mud&&speedFactor>.2?.12:0)+(diffLock&&Math.abs(state.steer)>.25?speedFactor*.09:0),0,1);
  state.heading+=state.steer*speedFactor*(state.speed>=0?1:-1)*dt*1.35*steeringGrip;
  state.heading+=Math.sin(state.heading*2.7+state.x*.11+state.z*.09)*suspensionInstability*speedFactor*dt;
  state.x+=Math.sin(state.heading)*state.speed*dt;
