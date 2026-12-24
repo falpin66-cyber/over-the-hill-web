@@ -7,6 +7,7 @@ export function createCar(){
  const dark=new THREE.MeshStandardMaterial({color:0x202827,roughness:.8});
  const glass=new THREE.MeshStandardMaterial({color:0x52676a,metalness:.18,roughness:.2,transparent:true,opacity:.34,depthWrite:false});
  const bodyParts=new THREE.Group();bodyRig.add(bodyParts);
+ let hoodPivot=null,hoodOpen=false;
  const buildBody=(model="trailSUV")=>{
   bodyParts.traverse(object=>{if(object.isMesh){object.geometry?.dispose();if(object.material&&!([bodyMat,dark,glass].includes(object.material)))object.material.dispose();}});
   bodyParts.clear();
@@ -36,7 +37,17 @@ export function createCar(){
   const seatMat=new THREE.MeshStandardMaterial({color:0x343936,roughness:.88});
   const rubberMat=new THREE.MeshStandardMaterial({color:0x101514,roughness:.96});
   const hoodMat=bodyMat;
-  add(new THREE.BoxGeometry(1.72,.12,1.12),hoodMat,[0,1.48,1.28]);
+  hoodPivot=new THREE.Group();hoodPivot.position.set(0,1.49,.72);bodyParts.add(hoodPivot);
+  const hoodPanel=new THREE.Mesh(new THREE.BoxGeometry(1.72,.12,1.12),hoodMat);
+  hoodPanel.position.set(0,0,.56);hoodPanel.castShadow=true;hoodPanel.receiveShadow=true;hoodPivot.add(hoodPanel);
+  for(const x of [-.55,.55]){
+   const rib=new THREE.Mesh(new THREE.BoxGeometry(.045,.035,.78),trimMat);
+   rib.position.set(x,.075,.56);hoodPivot.add(rib);
+  }
+  for(const x of [-.68,.68]){
+   const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.16,10),trimMat);
+   hinge.rotation.z=Math.PI/2;hinge.position.set(x,0,-.015);bodyParts.add(hinge);
+  }
   for(const x of [-.88,.88]){
    add(new THREE.BoxGeometry(.12,.22,1.18),bodyMat,[x,1.43,1.28]);
    add(new THREE.BoxGeometry(.075,.075,1.22),trimMat,[x*1.01,1.56,1.27]);
@@ -97,8 +108,15 @@ export function createCar(){
   add(new THREE.BoxGeometry(1.95,.11,.08),trimMat,[0,.78,2.03]);
   add(new THREE.BoxGeometry(1.95,.1,.08),trimMat,[0,.78,-2.02]);
   root.userData.vehicleModel=model;
+  hoodPivot.rotation.x=hoodOpen?-1.02:0;
  };
  buildBody();
+ root.userData.setHoodOpen=open=>{hoodOpen=!!open;};
+ root.userData.updateHood=dt=>{
+  if(!hoodPivot)return;
+  const target=hoodOpen?-1.02:0;
+  hoodPivot.rotation.x=THREE.MathUtils.damp(hoodPivot.rotation.x,target,5.5,dt);
+ };
  const wheelMetal=new THREE.MeshStandardMaterial({color:0x9a9b91,metalness:.7,roughness:.3});
  const blackRim=new THREE.MeshStandardMaterial({color:0x242a2a,metalness:.78,roughness:.28});
  const bronzeRim=new THREE.MeshStandardMaterial({color:0x95623c,metalness:.72,roughness:.3});
