@@ -65,8 +65,25 @@ export function createCar(){
   hub.rotation.z=Math.PI/2;pivot.add(hub);
   const tread=new THREE.Mesh(new THREE.TorusGeometry(.435,.045,5,24),dark);
   tread.rotation.y=Math.PI/2;pivot.add(tread);
+  const brakeDisc=new THREE.Mesh(new THREE.CylinderGeometry(.255,.255,.035,24),wheelMetal);
+  brakeDisc.rotation.z=Math.PI/2;pivot.add(brakeDisc);
+  const caliper=new THREE.Mesh(new THREE.BoxGeometry(.13,.22,.12),dark);
+  caliper.position.set(0,.17,.08);pivot.add(caliper);
   root.add(pivot);
-  wheels.push({pivot,tire,hub,tread,baseY:.55,phase:0,velocity:0,compression:0,front:z>0,lugs:[]});
+  const springPoints=[];
+  const springTurns=7;
+  for(let i=0;i<=springTurns*8;i++){
+   const t=i/(springTurns*8),a=t*springTurns*Math.PI*2;
+   springPoints.push(new THREE.Vector3(Math.cos(a)*.075,(t-.5)*.42,Math.sin(a)*.075));
+  }
+  const springCurve=new THREE.CatmullRomCurve3(springPoints);
+  const spring=new THREE.Mesh(new THREE.TubeGeometry(springCurve,springTurns*12,.018,6,false),accessoryMetal);
+  spring.position.set(x*.78,.83,z);root.add(spring);
+  const shockBody=new THREE.Mesh(new THREE.CylinderGeometry(.052,.052,.4,10),accessoryDark);
+  shockBody.position.set(x*.78,.83,z);root.add(shockBody);
+  const shockRod=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.28,8),wheelMetal);
+  shockRod.position.set(x*.78,.62,z);root.add(shockRod);
+  wheels.push({pivot,tire,hub,tread,spring,shockBody,shockRod,baseY:.55,phase:0,velocity:0,compression:0,front:z>0,lugs:[]});
  }
  const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.25,.2,.2),dark);
  bumper.position.set(0,.72,1.95);bodyRig.add(bumper);
@@ -83,6 +100,12 @@ export function createCar(){
    wheel.velocity+=acceleration*dt;
    wheel.compression=THREE.MathUtils.clamp(wheel.compression+wheel.velocity*dt,-suspension.maxCompression,suspension.maxDroop);
    wheel.pivot.position.y=wheel.baseY+wheel.compression;
+   const travel=wheel.compression;
+   wheel.spring.position.y=.83+travel*.48;
+   wheel.spring.scale.y=1-travel*.75;
+   wheel.shockBody.position.y=.83+travel*.48;
+   wheel.shockBody.scale.y=1-travel*.72;
+   wheel.shockRod.position.y=.62+travel*.72;
    if(wheel.front)wheel.pivot.rotation.y=steer*.38;
    wheel.phase+=speed*dt/.48;
    for(const part of wheel.pivot.children)part.rotation.x=wheel.phase;
