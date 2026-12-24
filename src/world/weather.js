@@ -11,6 +11,7 @@ export function createWeatherSystem(scene,lights,terrainMaterial,puddleMaterial,
  const rain=new THREE.InstancedMesh(new THREE.CylinderGeometry(.009,.009,.42,4),rainMaterial,count);
  rain.frustumCulled=false;rain.visible=false;scene.add(rain);
  const dummy=new THREE.Object3D();
+ const rippleTint=new THREE.Color();
  const rippleMaterial=new THREE.MeshBasicMaterial({color:0xc5e2e8,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
  const rippleGeometry=new THREE.TorusGeometry(1,.018,4,24);
  const ripples=new THREE.InstancedMesh(rippleGeometry,rippleMaterial,24);
@@ -53,14 +54,18 @@ export function createWeatherSystem(scene,lights,terrainMaterial,puddleMaterial,
    rainMaterial.opacity=.58*intensity;
    ripples.visible=intensity>.12;
    rippleMaterial.opacity=.32*intensity;
-   for(let i=0;i<rippleZones.length;i++){
-    const zone=rippleZones[i],phase=(elapsed*.72+zone.phase)%1;
-    const radius=.12+phase*1.05;
-    dummy.position.set(zone.x,heightAt(zone.x,zone.z)+.075,zone.z);
-    dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.set(radius,radius,1);
-    dummy.updateMatrix();ripples.setMatrixAt(i,dummy.matrix);
+   if(ripples.visible){
+    for(let i=0;i<rippleZones.length;i++){
+     const zone=rippleZones[i],phase=(elapsed*.72+zone.phase)%1;
+     const radius=.12+phase*1.05;
+     dummy.position.set(zone.x,heightAt(zone.x,zone.z)+.075,zone.z);
+     dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.set(radius,radius,1);
+     dummy.updateMatrix();ripples.setMatrixAt(i,dummy.matrix);
+     ripples.setColorAt(i,rippleTint.setScalar(1-phase));
+    }
+    ripples.instanceMatrix.needsUpdate=true;
+    if(ripples.instanceColor)ripples.instanceColor.needsUpdate=true;
    }
-   if(ripples.visible)ripples.instanceMatrix.needsUpdate=true;
    if(rain.visible){
     dropClock+=dt;
     for(let i=0;i<rainCount;i++){
