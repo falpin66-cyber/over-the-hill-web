@@ -1,2 +1,39 @@
 import * as THREE from "three";
-export function createCar(){const root=new THREE.Group();const bodyMat=new THREE.MeshStandardMaterial({color:0x9d4f32,metalness:.18,roughness:.48});const dark=new THREE.MeshStandardMaterial({color:0x202827,roughness:.8});const glass=new THREE.MeshStandardMaterial({color:0x344b50,metalness:.25,roughness:.25});const body=new THREE.Mesh(new THREE.BoxGeometry(2.15,.72,3.8),bodyMat);body.position.y=1.05;body.castShadow=true;root.add(body);const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.72,.8,1.85),glass);cabin.position.set(0,1.78,-.15);cabin.castShadow=true;root.add(cabin);const hood=new THREE.Mesh(new THREE.BoxGeometry(2.05,.18,1.15),bodyMat);hood.position.set(0,1.48,1.15);root.add(hood);for(const x of [-1,1])for(const z of [-1.25,1.25]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.32,16),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(x*1.08,.55,z);wheel.castShadow=true;root.add(wheel);}const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.25,.2,.2),dark);bumper.position.set(0,.72,1.95);root.add(bumper);return root;}
+
+export function createCar(){
+ const root=new THREE.Group();
+ const bodyMat=new THREE.MeshStandardMaterial({color:0x9d4f32,metalness:.18,roughness:.48});
+ const dark=new THREE.MeshStandardMaterial({color:0x202827,roughness:.8});
+ const glass=new THREE.MeshStandardMaterial({color:0x344b50,metalness:.25,roughness:.25});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(2.15,.72,3.8),bodyMat);
+ body.position.y=1.05;body.castShadow=true;root.add(body);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.72,.8,1.85),glass);
+ cabin.position.set(0,1.78,-.15);cabin.castShadow=true;root.add(cabin);
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(2.05,.18,1.15),bodyMat);
+ hood.position.set(0,1.48,1.15);root.add(hood);
+ const wheels=[];
+ for(const x of [-1,1])for(const z of [-1.25,1.25]){
+  const pivot=new THREE.Group();
+  pivot.position.set(x*1.08,.55,z);
+  const tire=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.32,20),dark);
+  tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.335,12),new THREE.MeshStandardMaterial({color:0x9a9b91,metalness:.7,roughness:.3}));
+  hub.rotation.z=Math.PI/2;pivot.add(hub);
+  root.add(pivot);wheels.push({pivot,baseY:.55,phase:0});
+ }
+ const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.25,.2,.2),dark);
+ bumper.position.set(0,.72,1.95);root.add(bumper);
+ root.userData.updateWheels=(speed,dt,heightAt,x,z,heading)=>{
+  const c=Math.cos(heading),s=Math.sin(heading);
+  for(const wheel of wheels){
+   const lx=wheel.pivot.position.x,lz=wheel.pivot.position.z;
+   const wx=x+lx*c+lz*s,wz=z-lx*s+lz*c;
+   const localGround=heightAt(wx,wz)-heightAt(x,z);
+   const targetY=wheel.baseY+THREE.MathUtils.clamp(localGround,-.34,.34);
+   wheel.pivot.position.y=THREE.MathUtils.damp(wheel.pivot.position.y,targetY,18,dt);
+   wheel.phase+=speed*dt/.48;
+   for(const part of wheel.pivot.children)part.rotation.x=wheel.phase;
+  }
+ };
+ return root;
+}
