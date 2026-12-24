@@ -35,6 +35,7 @@ const tireTracks=createTireTracks(scene,heightAt);
 const waterSplashes=createWaterSplashes(scene,heightAt);
 const mudSpray=createMudSpray(scene,heightAt);
 const mudDeformation=createMudDeformation(scene,heightAt);
+const surfaceAt=createRockSampler(getRockField(),heightAt);
 
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500);
 camera.position.set(0,7,-11);
