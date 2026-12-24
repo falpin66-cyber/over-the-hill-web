@@ -186,6 +186,24 @@ export function createCar(){
   hoodPivot.rotation.x=hoodOpen?-1.02:0;
  };
  buildBody();
+ const mudVisual=new THREE.Group();bodyRig.add(mudVisual);
+ const mudVisualMat=new THREE.MeshStandardMaterial({color:0x352b1d,roughness:1,transparent:true,opacity:0,depthWrite:false});
+ const mudBlobGeo=new THREE.SphereGeometry(1,8,6);
+ for(let i=0;i<34;i++){
+  const side=i%2===0?1:-1,front=(i%7===0),mesh=new THREE.Mesh(mudBlobGeo,mudVisualMat);
+  const z=-1.72+(i%9)*.42,y=.48+((i*7)%6)*.105;
+  if(front)mesh.position.set(((i%5)-2)*.34,.55+((i%3)*.12),1.91);
+  else mesh.position.set(side*(1.075+((i%3)*.012)),y,z);
+  mesh.scale.set(front?.12:.025,.045+((i*3)%5)*.018,front?.09:.12+((i*5)%4)*.035);
+  mesh.visible=true;mudVisual.add(mesh);
+ }
+ let mudAccumulation=0;
+ root.userData.updateMudVisual=(dt,surface,speed,weather)=>{
+  const moving=Math.min(Math.abs(speed),12)/12;
+  if(surface==="MUD"&&moving>.12)mudAccumulation=Math.min(1,mudAccumulation+dt*(.035+moving*.055));
+  else if(weather==="RAIN")mudAccumulation=Math.max(0,mudAccumulation-dt*.008);
+  mudVisualMat.opacity=mudAccumulation*.72;
+ };
  root.userData.setHoodOpen=open=>{hoodOpen=!!open;};
  root.userData.updateHood=dt=>{
   if(!hoodPivot)return;
