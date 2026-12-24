@@ -190,6 +190,55 @@ export function createCar(){
  };
  root.userData.updateUnderbody=updateUnderbody;
  updateUnderbody();
+ // Engine-bay hardware: radiator fan, exposed accessory pulleys and exhaust routing.
+ const engineRig=new THREE.Group();bodyRig.add(engineRig);
+ const engineBlockMat=new THREE.MeshStandardMaterial({color:0x343b3a,metalness:.68,roughness:.48});
+ const engineAlloyMat=new THREE.MeshStandardMaterial({color:0x879087,metalness:.82,roughness:.3});
+ const beltMat=new THREE.MeshStandardMaterial({color:0x111514,roughness:.94});
+ const fanHubMat=new THREE.MeshStandardMaterial({color:0x9ca49a,metalness:.78,roughness:.28});
+ // Cooling fan sits just behind the front grille, visible through its openings.
+ const fanRig=new THREE.Group();fanRig.position.set(0,1.18,1.82);engineRig.add(fanRig);
+ const fanHub=new THREE.Mesh(new THREE.CylinderGeometry(.095,.095,.12,16),fanHubMat);
+ fanHub.rotation.x=Math.PI/2;fanRig.add(fanHub);
+ for(let i=0;i<7;i++){
+  const a=i/7*Math.PI*2;
+  const blade=new THREE.Mesh(new THREE.BoxGeometry(.075,.32,.035),engineAlloyMat);
+  blade.position.set(Math.cos(a)*.17,Math.sin(a)*.17,0);
+  blade.rotation.z=a+.28;fanRig.add(blade);
+ }
+ const radiator=new THREE.Mesh(new THREE.BoxGeometry(1.05,.48,.12),engineBlockMat);
+ radiator.position.set(0,1.17,1.72);engineRig.add(radiator);
+ for(let i=0;i<9;i++){
+  const fin=new THREE.Mesh(new THREE.BoxGeometry(.018,.42,.015),engineAlloyMat);
+  fin.position.set(-.46+i*.115,1.17,1.645);engineRig.add(fin);
+ }
+ // Side-mounted engine casing and accessory belt/pulleys.
+ const block=new THREE.Mesh(new THREE.BoxGeometry(.28,.38,.72),engineBlockMat);
+ block.position.set(.92,1.08,1.02);engineRig.add(block);
+ const valveCover=new THREE.Mesh(new THREE.BoxGeometry(.3,.1,.56),engineAlloyMat);
+ valveCover.position.set(.92,1.31,1.02);engineRig.add(valveCover);
+ const pulleyRig=new THREE.Group();pulleyRig.position.set(1.075,1.08,1.05);engineRig.add(pulleyRig);
+ for(const [y,z,r] of [[.13,.22,.105],[-.12,-.17,.075]]){
+  const pulley=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.055,16),fanHubMat);
+  pulley.rotation.z=Math.PI/2;pulley.position.set(0,y,z);pulleyRig.add(pulley);
+  const center=new THREE.Mesh(new THREE.CylinderGeometry(r*.24,r*.24,.062,12),beltMat);
+  center.rotation.z=Math.PI/2;center.position.copy(pulley.position);pulleyRig.add(center);
+ }
+ const belt=new THREE.Mesh(new THREE.TorusGeometry(.205,.018,6,36),beltMat);
+ belt.position.x=.032;belt.scale.set(1,.72,1);pulleyRig.add(belt);
+ // Exhaust pipe and silencer follow the chassis to the rear outlet.
+ const exhaustMat=new THREE.MeshStandardMaterial({color:0x555d59,metalness:.78,roughness:.42});
+ const exhaustPipe=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,2.25,10),exhaustMat);
+ exhaustPipe.rotation.x=Math.PI/2;exhaustPipe.position.set(.72,.49,-.25);engineRig.add(exhaustPipe);
+ const muffler=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.62,14),exhaustMat);
+ muffler.rotation.x=Math.PI/2;muffler.position.set(.72,.49,-1.35);engineRig.add(muffler);
+ const tailPipe=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.42,10),exhaustMat);
+ tailPipe.rotation.x=Math.PI/2;tailPipe.position.set(.72,.5,-1.86);engineRig.add(tailPipe);
+ root.userData.updateEngine=(dt,rpm=0,throttle=0)=>{
+  const load=THREE.MathUtils.clamp(Math.abs(rpm),0,1);
+  fanRig.rotation.z+=dt*(2.5+load*18);
+  pulleyRig.rotation.x+=dt*(3+load*22)*(throttle>.02?1:.72);
+ };
  const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.25,.2,.2),dark);
  bumper.position.set(0,.72,1.95);bodyRig.add(bumper);
  const suspension={stiffness:34,damping:8.5,maxCompression:.30,maxDroop:.20};
