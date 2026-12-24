@@ -108,6 +108,8 @@ driving.vehicleCondition=conditionState.value/100;
 const audio=createAudio();
 const winch=createWinch(scene,heightAt);
 const winchButton=document.querySelector("#winch-button");
+const hdcButton=document.querySelector("#hdc-toggle");
+hdcButton?.addEventListener("click",()=>{controls.hillDescent=!controls.hillDescent;hdcButton.setAttribute("aria-pressed",String(controls.hillDescent));hdcButton.textContent=controls.hillDescent?"HDC ON":"HDC OFF";});
 const garageToggle=document.querySelector("#garage-toggle");
 const inspectToggle=document.querySelector("#inspect-toggle");
 let inspectionView=false;
@@ -248,7 +250,7 @@ function frame(now){
  const timeState=dayNight.update(dt);
  const weatherLabel=weather.update(dt,driving.x,driving.z,timeState);
  car.userData.updateHeadlights(timeState.nightFactor);
- car.userData.updateRearLights(controls.reverse,driving.speed,timeState.nightFactor,controls.brake);
+ car.userData.updateRearLights(controls.reverse,driving.speed,timeState.nightFactor,controls.brake||controls.hillDescent&&driving.speed>0.5);
  car.userData.updateHood(dt);
  car.userData.updateDoors(dt);
  car.userData.updateDashboard(driving.speed,controls.forward?1:0,timeState.nightFactor);
