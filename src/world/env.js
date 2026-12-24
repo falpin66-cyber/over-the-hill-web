@@ -1,23 +1,29 @@
 import * as THREE from "three";
 
+function random01(seed){
+ let x=seed|0;
+ x^=x<<13;x^=x>>>17;x^=x<<5;
+ return (x>>>0)/4294967296;
+}
+
 export function createEnvironment(scene,heightAt){
  const trunkMat=new THREE.MeshStandardMaterial({color:0x594a38,roughness:1});
  const leafMat=new THREE.MeshStandardMaterial({color:0x344c39,roughness:1});
  for(let i=0;i<145;i++){
-  const a=i*2.399,r=48+(i%17)*8,x=Math.cos(a)*r,z=Math.sin(a)*r;
+  const a=i*2.399963,r=48+(i%17)*8,x=Math.cos(a)*r,z=Math.sin(a)*r;
   const ground=heightAt(x,z),h=3+(i%5)*.55;
   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,h,8),trunkMat);
   trunk.position.set(x,ground+h/2,z);trunk.castShadow=true;trunk.receiveShadow=true;scene.add(trunk);
   const crown=new THREE.Mesh(new THREE.ConeGeometry(1.7+(i%3)*.25,4.2,8),leafMat);
   crown.position.set(x,ground+h+1.6,z);crown.castShadow=true;scene.add(crown);
  }
+
+ const dummy=new THREE.Object3D();
  const rockMat=new THREE.MeshStandardMaterial({color:0x77766d,roughness:.96});
  const rocks=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),rockMat,320);
- const dummy=new THREE.Object3D();
  let placed=0;
  for(let i=0;i<320;i++){
-  const a=i*2.399963,r=16+(i%29)*6.1;
-  const x=Math.cos(a)*r,z=Math.sin(a)*r;
+  const a=i*2.399963,r=16+(i%29)*6.1,x=Math.cos(a)*r,z=Math.sin(a)*r;
   if(Math.abs(x)<9&&Math.abs(z)<12)continue;
   const scale=.35+(i%7)*.16;
   dummy.position.set(x,heightAt(x,z)+scale*.45,z);
@@ -26,6 +32,7 @@ export function createEnvironment(scene,heightAt){
   dummy.updateMatrix();rocks.setMatrixAt(placed++,dummy.matrix);
  }
  rocks.count=placed;rocks.castShadow=true;rocks.receiveShadow=true;scene.add(rocks);
+
  const pebbleMat=new THREE.MeshStandardMaterial({color:0x8c826d,roughness:1});
  const pebbles=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.13,0),pebbleMat,900);
  for(let i=0;i<900;i++){
@@ -35,5 +42,47 @@ export function createEnvironment(scene,heightAt){
   dummy.rotation.set(i*.3,i*.71,i*.17);dummy.scale.setScalar(scale);
   dummy.updateMatrix();pebbles.setMatrixAt(i,dummy.matrix);
  }
- pebbles.castShadow=false;pebbles.receiveShadow=true;scene.add(pebbles);
+ pebbles.receiveShadow=true;scene.add(pebbles);
+
+ // Instanced grass tufts keep draw calls low on mobile.
+ const grassMat=new THREE.MeshStandardMaterial({color:0x596747,roughness:1,side:THREE.DoubleSide});
+ const grass=new THREE.InstancedMesh(new THREE.ConeGeometry(.075,.52,4),grassMat,1250);
+ for(let i=0;i<1250;i++){
+  const a=random01(i*17+31)*Math.PI*2;
+  const r=18+random01(i*29+7)*178;
+  const x=Math.cos(a)*r,z=Math.sin(a)*r;
+  const h=.55+random01(i*43+11)*.65;
+  dummy.position.set(x,heightAt(x,z)+h*.35,z);
+  dummy.rotation.set((random01(i+83)-.5)*.25,random01(i+97)*Math.PI*2,(random01(i+101)-.5)*.25);
+  dummy.scale.set(.7+random01(i+113)*.8,h,.7+random01(i+127)*.8);
+  dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);
+ }
+ grass.instanceMatrix.needsUpdate=true;scene.add(grass);
+
+ // Dark damp soil patches and shallow reflective puddles.
+ const mudMat=new THREE.MeshStandardMaterial({color:0x39362b,roughness:1,metalness:0});
+ const mud=new THREE.InstancedMesh(new THREE.CircleGeometry(1,20),mudMat,46);
+ for(let i=0;i<46;i++){
+  const a=random01(i+211)*Math.PI*2,r=24+random01(i+223)*155;
+  const x=Math.cos(a)*r,z=Math.sin(a)*r;
+  dummy.position.set(x,heightAt(x,z)+.035,z);
+  dummy.rotation.set(-Math.PI/2,0,random01(i+227)*Math.PI);
+  dummy.scale.set(1.5+random01(i+229)*3,.8+random01(i+233)*1.8,1);
+  dummy.updateMatrix();mud.setMatrixAt(i,dummy.matrix);
+ }
+ mud.instanceMatrix.needsUpdate=true;scene.add(mud);
+
+ const waterMat=new THREE.MeshStandardMaterial({
+  color:0x46534e,roughness:.22,metalness:.12,transparent:true,opacity:.88
+ });
+ const puddles=new THREE.InstancedMesh(new THREE.CircleGeometry(1,24),waterMat,24);
+ for(let i=0;i<24;i++){
+  const a=random01(i+307)*Math.PI*2,r=34+random01(i+313)*145;
+  const x=Math.cos(a)*r,z=Math.sin(a)*r;
+  dummy.position.set(x,heightAt(x,z)+.055,z);
+  dummy.rotation.set(-Math.PI/2,0,random01(i+317)*Math.PI);
+  dummy.scale.set(1.2+random01(i+331)*2.5,.65+random01(i+337)*1.4,1);
+  dummy.updateMatrix();puddles.setMatrixAt(i,dummy.matrix);
+ }
+ puddles.instanceMatrix.needsUpdate=true;scene.add(puddles);
 }
