@@ -25,6 +25,7 @@ import {getRockField,createRockSampler} from "./world/rockField.js";
 import {createExplorationSystem} from "./systems/exploration.js";
 import {createCampingSystem} from "./systems/camping.js";
 import {createDiscoverySystem} from "./systems/discovery.js";
+import {createMinimap} from "./systems/minimap.js";
 
 const canvas=document.querySelector("#game-canvas");
 const loading=document.querySelector("#loading-screen");
@@ -43,6 +44,9 @@ const campName=document.querySelector("#camp-name");
 const campDistance=document.querySelector("#camp-distance");
 const campRestButton=document.querySelector("#camp-rest");
 const discoveryStatus=document.querySelector("#discovery-status");
+const mapCanvas=document.querySelector("#field-map-canvas");
+const mapToggle=document.querySelector("#map-toggle");
+const mapPanel=document.querySelector("#field-map-panel");
 const scene=new THREE.Scene();
 const skyLights=createSky(scene);
 const dayNight=createDayNightSystem(scene,skyLights);
@@ -53,6 +57,8 @@ const discoveries=createDiscoverySystem(scene,heightAt);
 let expeditionState=exploration.update(0,0,0);
 let campState=camping.update(0,0,0,0);
 let discoveryState=discoveries.update(0,0,0);
+const minimap=createMinimap(mapCanvas);
+mapToggle?.addEventListener("click",()=>{const expanded=mapPanel?.classList.toggle("expanded")??false;mapToggle.textContent=expanded?"COLLAPSE":"EXPAND";});
 newExpeditionButton?.addEventListener("click",()=>exploration.newExpedition());
 campRestButton?.addEventListener("click",()=>{const result=camping.rest(dayNight);if(campName)campName.textContent=result.message;});
 const trails=createTrails(scene,heightAt);
@@ -190,6 +196,7 @@ function frame(now){
   if(campDistance&&campState.nearby)campDistance.textContent="CAMP SITE · READY TO REST";
   if(campRestButton)campRestButton.disabled=!campState.nearby;
   if(discoveryStatus)discoveryStatus.textContent="LANDMARKS "+discoveryState.total+" / "+discoveryState.available+(discoveryState.message?" · "+discoveryState.message:"");
+  minimap.update(driving.x,driving.z,driving.heading,expeditionState.current-1,expeditionState.finished);
   statusTimer=.2;
  }
  requestAnimationFrame(frame);
