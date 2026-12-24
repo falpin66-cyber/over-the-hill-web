@@ -165,6 +165,7 @@ function refreshGarageShop(){
 driving.engineStage=Number(garageMods.engineStage)||1;
 driving.drivetrain=garageMods.drivetrain||"4wd";
 driving.differentialLock=garageMods.diffLock==="on";
+driving.tractionControl=garageMods.tractionControl!=="off";
 for(const [key,value] of Object.entries(garageMods))car.userData.applyModification(key,value);
 car.userData.applyModification("engineStage",driving.engineStage);
 function setGarageOpen(open){garagePanel.hidden=!open;garageToggle.setAttribute("aria-expanded",String(open));}
@@ -191,6 +192,7 @@ document.querySelectorAll("[data-mod]").forEach(button=>button.addEventListener(
  car.userData.applyModification(key,value);garageMods[key]=value;
  if(key==="engineStage")driving.engineStage=Number(value);
  if(key==="drivetrain")driving.drivetrain=value;
+ if(key==="tractionControl")driving.tractionControl=value==="on";
   if(key==="diffLock")driving.differentialLock=value==="on";
  localStorage.setItem("oth-garage-mods",JSON.stringify(garageMods));
  document.querySelectorAll(`[data-mod="${key}"]`).forEach(item=>item.classList.toggle("active",item===button));
@@ -319,7 +321,7 @@ function frame(now){
   if(contractProgress)contractProgress.textContent="CONTRACT "+contractState.completed+" / "+contractState.total;
   if(discoveryStatus)discoveryStatus.textContent="LANDMARKS "+discoveryState.total+" / "+discoveryState.available+(discoveryState.message?" · "+discoveryState.message:"");
   if(conditionReadout)conditionReadout.textContent="VEHICLE "+conditionState.value+"%";
-  if(componentReadout)componentReadout.textContent="ENGINE "+conditionState.engine+"% · TYRES "+conditionState.tyres+"% · SUSPENSION "+conditionState.suspension+"% · "+(driving.tireSlip>.25?"WHEEL SLIP "+Math.round(driving.tireSlip*100)+"%":"TRACTION STABLE")+" · COOLANT "+engineThermalState.temperature+"°C"+(engineThermalState.critical?" · OVERHEAT · POWER LIMITED":engineThermalState.warning?" · ENGINE HOT":"");
+  if(componentReadout)componentReadout.textContent="ENGINE "+conditionState.engine+"% · TYRES "+conditionState.tyres+"% · SUSPENSION "+conditionState.suspension+"% · "+(driving.tireSlip>.25?"WHEEL SLIP "+Math.round(driving.tireSlip*100)+"%":"TRACTION STABLE")+(driving.tractionControlCut>.04?" · TCS ACTIVE":"")+" · COOLANT "+engineThermalState.temperature+"°C"+(engineThermalState.critical?" · OVERHEAT · POWER LIMITED":engineThermalState.warning?" · ENGINE HOT":"");
   if(conditionReadout){conditionReadout.classList.toggle("engine-hot",engineThermalState.warning&&!engineThermalState.critical);conditionReadout.classList.toggle("engine-critical",engineThermalState.critical);}
   if(conditionFill)conditionFill.style.width=conditionState.value+"%";
   if(serviceButton){serviceButton.disabled=conditionState.value>=100;serviceButton.textContent=conditionState.value>=100?"VEHICLE HEALTH · 100%":"SERVICE & REPAIR · "+conditionState.repairCost+" CREDITS";}
