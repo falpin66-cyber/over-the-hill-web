@@ -1,5 +1,5 @@
 export function createAudio(){
- let ctx=null,master=null,engineGain=null,gravelGain=null,rainGain=null,squealGain=null,squealOsc=null,oscA=null,oscB=null,gravelSource=null,gravelFilter=null,rainFilter=null,squealFilter=null,engineLfo=null,engineLfoDepth=null;
+ let ctx=null,master=null,engineGain=null,gravelGain=null,rainGain=null,squealGain=null,impactGain=null,squealOsc=null,oscA=null,oscB=null,gravelSource=null,gravelFilter=null,rainFilter=null,squealFilter=null,impactFilter=null,engineLfo=null,engineLfoDepth=null,lastImpactTime=-1;
  let started=false;
  const smooth=(param,value,time=.12)=>param.setTargetAtTime(value,ctx.currentTime,time);
  function start(){
@@ -29,12 +29,15 @@ export function createAudio(){
    squealGain=ctx.createGain();squealGain.gain.value=0;
    squealOsc=ctx.createOscillator();squealOsc.type="sawtooth";squealOsc.frequency.value=1250;
    squealOsc.connect(squealFilter);squealFilter.connect(squealGain);squealGain.connect(master);squealOsc.start();
+   impactFilter=ctx.createBiquadFilter();impactFilter.type="bandpass";impactFilter.frequency.value=185;impactFilter.Q.value=.8;
+   impactGain=ctx.createGain();impactGain.gain.value=0;
+   gravelSource.connect(impactFilter);impactFilter.connect(impactGain);impactGain.connect(master);
    gravelSource.start();
    started=true;
   }
   if(ctx.state==="suspended")ctx.resume();
  }
- function update(speed=0,throttle=0,drivetrain="4wd",surface="ROAD",diesel=false,reverse=false,weather="CLEAR",tireSlip=0){
+ function update(speed=0,throttle=0,drivetrain="4wd",surface="ROAD",diesel=false,reverse=false,weather="CLEAR",tireSlip=0,suspensionImpact=0){
   if(!ctx||!started||ctx.state!=="running")return;
   const velocity=Math.min(1,Math.abs(speed)/22);
   const load=Math.max(0,Math.min(1,throttle));
@@ -52,6 +55,15 @@ export function createAudio(){
   smooth(squealFilter.frequency,1050+slip*1150,.1);
   smooth(squealGain.gain,squeal*.055,.07);
   smooth(rainGain.gain,weather==="RAIN"?.022:weather==="OVERCAST"?.002:0,.5);
+  const impact=Math.max(0,Math.min(1,Number(suspensionImpact)||0));
+  if(impact>.22&&ctx.currentTime-lastImpactTime>.2){
+   const now=ctx.currentTime,level=Math.pow(impact,1.35)*.19;
+   impactGain.gain.cancelScheduledValues(now);
+   impactGain.gain.setValueAtTime(0,now);
+   impactGain.gain.linearRampToValueAtTime(level,now+.008);
+   impactGain.gain.exponentialRampToValueAtTime(.0001,now+.105);
+   lastImpactTime=now;
+  }
   smooth(master.gain,diesel?.34:.42,.25);
  }
  function stop(){
