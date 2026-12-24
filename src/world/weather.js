@@ -5,7 +5,7 @@ function smooth(value){
  return t*t*(3-2*t);
 }
 
-export function createWeatherSystem(scene,lights,terrainMaterial,puddleMaterial,heightAt=()=>0){
+export function createWeatherSystem(scene,lights,terrainMaterial,puddleMaterial,heightAt=()=>0,mudMaterial=null){
  const count=420;
  const rainMaterial=new THREE.MeshBasicMaterial({color:0xb8d4dc,transparent:true,opacity:.58,depthWrite:false});
  const rain=new THREE.InstancedMesh(new THREE.CylinderGeometry(.009,.009,.42,4),rainMaterial,count);
@@ -24,6 +24,9 @@ export function createWeatherSystem(scene,lights,terrainMaterial,puddleMaterial,
  const baseTerrainRoughness=terrainMaterial.roughness;
  const baseBumpScale=terrainMaterial.bumpScale;
  const basePuddleRoughness=puddleMaterial.roughness;
+ const baseMudRoughness=mudMaterial?.roughness??1;
+ const baseMudColor=mudMaterial?.color?.clone()??new THREE.Color(0x39362b);
+ const wetMudColor=new THREE.Color(0x242a27);
  let elapsed=0,intensity=0,dropClock=0,fogScale=1,rainCount=count;
  return {
   getIntensity(){return intensity;},
@@ -51,6 +54,7 @@ export function createWeatherSystem(scene,lights,terrainMaterial,puddleMaterial,
    terrainMaterial.roughness=THREE.MathUtils.lerp(baseTerrainRoughness,.58,intensity);
    terrainMaterial.bumpScale=THREE.MathUtils.lerp(baseBumpScale,.17,intensity);
    puddleMaterial.roughness=THREE.MathUtils.lerp(basePuddleRoughness,.12,intensity);
+   if(mudMaterial){mudMaterial.roughness=THREE.MathUtils.lerp(baseMudRoughness,.62,intensity);mudMaterial.color.copy(baseMudColor).lerp(wetMudColor,intensity*.72);}
    rain.visible=intensity>.035;
    rainMaterial.opacity=.58*intensity;
    ripples.visible=intensity>.12;
