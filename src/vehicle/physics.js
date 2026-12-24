@@ -63,7 +63,6 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  state.speed=clamp(state.speed,mud?-4.1*(lowRange?1:1):-5.5,mud?stageTopSpeed*.74:stageTopSpeed);
  if(!throttle&&Math.abs(state.speed)<.16)state.speed=0;
  const steerTarget=(input.left?1:0)-(input.right?1:0);
- state.steer=lerp(state.steer,steerTarget,Math.min(1,dt*(mud?3.7:5)));
  const speedFactor=clamp(Math.abs(state.speed)/5,0,1);
  const steeringGrip=(mud?.78:rockContact?.9:1)*(.62+.38*tireGrip)*(.74+.26*suspensionGrip);
  const suspensionInstability=(1-suspensionHealth)*.12;
