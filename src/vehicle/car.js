@@ -413,6 +413,7 @@ export function createCar(){
  let tireBaseY=.55,liftHeight=0;
  root.userData.updateWheels=(speed,dt,heightAt,x,z,heading,steer=0,surfaceAt=heightAt)=>{
   const c=Math.cos(heading),s=Math.sin(heading);
+  let peakImpact=0;
   for(const wheel of wheels){
    const lx=wheel.pivot.position.x,lz=wheel.pivot.position.z;
    const wx=x+lx*c+lz*s,wz=z-lx*s+lz*c;
@@ -420,6 +421,7 @@ export function createCar(){
    const target=THREE.MathUtils.clamp(localGround,-suspension.maxCompression,suspension.maxDroop);
    const acceleration=(target-wheel.compression)*suspension.stiffness-wheel.velocity*suspension.damping;
    wheel.velocity+=acceleration*dt;
+   peakImpact=Math.max(peakImpact,Math.max(0,-wheel.velocity));
    wheel.compression=THREE.MathUtils.clamp(wheel.compression+wheel.velocity*dt,-suspension.maxCompression,suspension.maxDroop);
    wheel.pivot.position.y=wheel.baseY+wheel.compression;
    const travel=wheel.compression;
@@ -433,6 +435,7 @@ export function createCar(){
    wheel.phase+=speed*dt/.48;
    for(const part of wheel.pivot.children)part.rotation.x=wheel.phase+(part.userData.rotationOffsetX??0);
   }
+  root.userData.suspensionImpact=THREE.MathUtils.clamp((peakImpact-1.7)/7.5,0,1);
   updateUnderbody();
  };
  root.userData.applyModification=(key,value)=>{
