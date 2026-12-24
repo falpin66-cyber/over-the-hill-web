@@ -161,6 +161,7 @@ function refreshGarageShop(){
 }
 driving.engineStage=Number(garageMods.engineStage)||1;
 driving.drivetrain=garageMods.drivetrain||"4wd";
+driving.differentialLock=garageMods.diffLock==="on";
 for(const [key,value] of Object.entries(garageMods))car.userData.applyModification(key,value);
 car.userData.applyModification("engineStage",driving.engineStage);
 function setGarageOpen(open){garagePanel.hidden=!open;garageToggle.setAttribute("aria-expanded",String(open));}
@@ -187,6 +188,7 @@ document.querySelectorAll("[data-mod]").forEach(button=>button.addEventListener(
  car.userData.applyModification(key,value);garageMods[key]=value;
  if(key==="engineStage")driving.engineStage=Number(value);
  if(key==="drivetrain")driving.drivetrain=value;
+  if(key==="diffLock")driving.differentialLock=value==="on";
  localStorage.setItem("oth-garage-mods",JSON.stringify(garageMods));
  document.querySelectorAll(`[data-mod="${key}"]`).forEach(item=>item.classList.toggle("active",item===button));
  garageFeedback.textContent=`Applied: ${key.toUpperCase()} · ${value.toUpperCase()}. Modifikasi tersimpan di perangkat ini.`;refreshGarageShop();
