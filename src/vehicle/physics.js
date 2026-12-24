@@ -63,7 +63,9 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  const tireGrip=.55+.45*Math.pow(tireHealth,1.6);
  const suspensionGrip=.68+.32*Math.pow(suspensionHealth,1.25);
  const conditionGrip=(.72+clamp(Number(state.vehicleCondition??1),0,1)*.28)*tireGrip*suspensionGrip;
- const traction=baseTraction*wheelTraction*driveGrip*conditionGrip;
+ const pressureMode=state.tirePressure||"trail";
+ const pressureGrip=pressureMode==="mud"?(mud?1.16:rockContact?1.02:.94):pressureMode==="road"?(mud?.84:rockContact?.94:1.045):1;
+ const traction=baseTraction*wheelTraction*driveGrip*conditionGrip*pressureGrip;
  const stage=Math.max(1,Math.min(4,Number(state.engineStage)||1));
  const stagePower=[1,1.12,1.27,1.43][stage-1];
  const lowRange=drivetrain==="4lo";
@@ -74,7 +76,8 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  const tractionControlFactor=tractionControl?clamp(1-Math.max(0,previousSlip-.22)*1.35,.55,1):1;
  const engineAcceleration=throttle*(input.reverse?7.5:10.5)*traction*stagePower*engineHealth*thermalPower*tractionControlFactor*(lowRange?1.32:1);
  state.tractionControlCut=tractionControl?1-tractionControlFactor:0;
- const drag=state.speed*(Math.abs(state.speed)>.2?(mud?1.12:rockContact?.94:.72):2.2);
+ const rollingResistance=pressureMode==="mud"?(mud?.88:1.08):pressureMode==="road"?(mud?1.2:.94):1;
+ const drag=state.speed*(Math.abs(state.speed)>.2?(mud?1.12:rockContact?.94:.72)*rollingResistance:2.2);
  state.speed+=(engineAcceleration+gravityAlongSlope-drag)*dt;
  const stageTopSpeed=[17,18.5,20.5,23][stage-1]*(.82+.18*engineHealthValue)*(lowRange?.48:1);
  state.speed=clamp(state.speed,mud?-4.1*(lowRange?1:1):-5.5,mud?stageTopSpeed*.74:stageTopSpeed);
