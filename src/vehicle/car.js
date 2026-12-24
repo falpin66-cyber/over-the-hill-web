@@ -2,15 +2,17 @@ import * as THREE from "three";
 
 export function createCar(){
  const root=new THREE.Group();
+ const bodyRig=new THREE.Group();
+ root.userData.bodyRig=bodyRig;
  const bodyMat=new THREE.MeshStandardMaterial({color:0x9d4f32,metalness:.18,roughness:.48});
  const dark=new THREE.MeshStandardMaterial({color:0x202827,roughness:.8});
  const glass=new THREE.MeshStandardMaterial({color:0x344b50,metalness:.25,roughness:.25});
  const body=new THREE.Mesh(new THREE.BoxGeometry(2.15,.72,3.8),bodyMat);
- body.position.y=1.05;body.castShadow=true;root.add(body);
+ body.position.y=1.05;body.castShadow=true;body.receiveShadow=true;bodyRig.add(body);
  const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.72,.8,1.85),glass);
- cabin.position.set(0,1.78,-.15);cabin.castShadow=true;root.add(cabin);
+ cabin.position.set(0,1.78,-.15);cabin.castShadow=true;bodyRig.add(cabin);
  const hood=new THREE.Mesh(new THREE.BoxGeometry(2.05,.18,1.15),bodyMat);
- hood.position.set(0,1.48,1.15);root.add(hood);
+ hood.position.set(0,1.48,1.15);hood.castShadow=true;bodyRig.add(hood);
  const wheelMetal=new THREE.MeshStandardMaterial({color:0x9a9b91,metalness:.7,roughness:.3});
  const wheels=[];
  for(const x of [-1,1])for(const z of [-1.25,1.25]){
@@ -26,7 +28,7 @@ export function createCar(){
   wheels.push({pivot,baseY:.55,phase:0,velocity:0,compression:0,front:z>0});
  }
  const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.25,.2,.2),dark);
- bumper.position.set(0,.72,1.95);root.add(bumper);
+ bumper.position.set(0,.72,1.95);bodyRig.add(bumper);
  const suspension={stiffness:34,damping:8.5,maxCompression:.30,maxDroop:.20};
  root.userData.updateWheels=(speed,dt,heightAt,x,z,heading,steer=0,surfaceAt=heightAt)=>{
   const c=Math.cos(heading),s=Math.sin(heading);
