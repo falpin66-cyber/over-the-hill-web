@@ -26,6 +26,7 @@ export function createWeatherSystem(scene,lights,terrainMaterial,puddleMaterial,
  const basePuddleRoughness=puddleMaterial.roughness;
  let elapsed=0,intensity=0,dropClock=0,fogScale=1,rainCount=count;
  return {
+  getIntensity(){return intensity;},
   setQuality(settings={}){fogScale=THREE.MathUtils.clamp(settings.fogScale??1,.65,1.15);rainCount=Math.round(THREE.MathUtils.clamp(settings.rainCount??count,100,count));rain.count=rainCount;},
   update(dt,x,z,timeState){
    elapsed+=dt;
