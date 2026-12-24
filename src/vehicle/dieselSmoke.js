@@ -10,8 +10,11 @@ export function createDieselSmoke(scene,car){
  function emit(){
   const p=particles[cursor];cursor=(cursor+1)%capacity;
   p.active=true;p.life=p.max=.8+Math.random()*.55;
-  p.x=car.position.x;p.y=car.position.y+1.12;p.z=car.position.z-2.0;
-  p.vx=(Math.random()-.5)*.8;p.vy=.7+Math.random()*.75;p.vz=-.8-Math.random()*.6;
+  const heading=car.rotation.y;
+  p.x=car.position.x-Math.sin(heading)*2;p.y=car.position.y+1.12;p.z=car.position.z-Math.cos(heading)*2;
+  p.vx=-Math.sin(heading)*(.8+Math.random()*.6)+(Math.random()-.5)*.35;
+  p.vy=.7+Math.random()*.75;
+  p.vz=-Math.cos(heading)*(.8+Math.random()*.6)+(Math.random()-.5)*.35;
   p.size=.65+Math.random()*.65;
  }
  return {update(dt,enabled,throttle,speed){
