@@ -14,7 +14,16 @@
       <section id="hud" class="hud" aria-live="polite">
         <div class="hud-brand">OVER THE HILL <span>FIELD TEST</span></div>
         <div class="hud-help">WASD / ARROWS · DRIVE</div>
+        <button id="garage-toggle" class="garage-toggle" type="button" aria-expanded="false">GARAGE</button>
         <div class="hud-readout"><span id="vehicle-status">EXPLORER · READY</span><span id="terrain-status">ALL-TERRAIN · 4WD</span><span id="weather-status">CLEAR</span><span id="time-status">DAY</span></div>
+      </section>
+      <section id="garage-panel" class="garage-panel" aria-label="Vehicle modification garage" hidden>
+        <div class="garage-heading"><div><strong>FIELD GARAGE</strong><small>VEHICLE CONFIGURATION</small></div><button id="garage-close" type="button">×</button></div>
+        <div class="garage-group"><label>ENGINE SOUND & EXHAUST</label><div class="garage-options"><button data-mod="engine" data-value="diesel">DIESEL · BLACK SMOKE</button><button data-mod="engine" data-value="stock">STOCK</button></div></div>
+        <div class="garage-group"><label>OFF-ROAD TYRES</label><div class="garage-options"><button data-mod="tire" data-value="standard">STANDARD</button><button data-mod="tire" data-value="allterrain">ALL-TERRAIN</button><button data-mod="tire" data-value="mudterrain">MUD-TERRAIN</button></div></div>
+        <div class="garage-group"><label>RIMS / VELG</label><div class="garage-options"><button data-mod="rim" data-value="stock">FACTORY</button><button data-mod="rim" data-value="black">MATTE BLACK</button><button data-mod="rim" data-value="bronze">BRONZE</button><button data-mod="rim" data-value="beadlock">BEADLOCK STYLE</button></div></div>
+        <div class="garage-group"><label>SUSPENSION LIFT</label><div class="garage-options"><button data-mod="lift" data-value="stock">STOCK</button><button data-mod="lift" data-value="medium">+ MEDIUM</button><button data-mod="lift" data-value="high">+ HIGH</button></div></div>
+        <p id="garage-feedback">Pilih modifikasi untuk menerapkannya langsung ke kendaraan.</p>
       </section>
       <section class="touch-controls" aria-label="Driving controls">
         <div class="steering-controls">
