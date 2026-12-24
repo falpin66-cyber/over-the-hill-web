@@ -17,8 +17,9 @@ export function createWeatherSystem(scene,lights,terrainMaterial,puddleMaterial)
  const baseTerrainRoughness=terrainMaterial.roughness;
  const baseBumpScale=terrainMaterial.bumpScale;
  const basePuddleRoughness=puddleMaterial.roughness;
- let elapsed=0,intensity=0,dropClock=0;
+ let elapsed=0,intensity=0,dropClock=0,fogScale=1,rainCount=count;
  return {
+  setQuality(settings={}){fogScale=THREE.MathUtils.clamp(settings.fogScale??1,.65,1.15);rainCount=Math.round(THREE.MathUtils.clamp(settings.rainCount??count,100,count));rain.count=rainCount;},
   update(dt,x,z,timeState){
    elapsed+=dt;
    const cycle=elapsed%210;
@@ -34,8 +35,8 @@ export function createWeatherSystem(scene,lights,terrainMaterial,puddleMaterial)
    const baseFog=timeState?.fogColor??baseBackground;
    scene.background.copy(baseBackground).lerp(rainBackground,cloud*.72);
    scene.fog.color.copy(baseFog).lerp(rainFog,cloud*.72);
-   scene.fog.near=THREE.MathUtils.lerp(65,32,cloud);
-   scene.fog.far=THREE.MathUtils.lerp(260,145,cloud);
+   scene.fog.near=THREE.MathUtils.lerp(65,32,cloud)*fogScale;
+   scene.fog.far=THREE.MathUtils.lerp(260,145,cloud)*fogScale;
    const daylight=timeState?.daylight??1;
    lights.hemi.intensity=(timeState?.hemiIntensity??2.1)*THREE.MathUtils.lerp(1,.72,cloud);
    lights.sun.intensity=(timeState?.sunIntensity??2.5)*THREE.MathUtils.lerp(1,.42,cloud);
@@ -46,7 +47,7 @@ export function createWeatherSystem(scene,lights,terrainMaterial,puddleMaterial)
    rainMaterial.opacity=.58*intensity;
    if(rain.visible){
     dropClock+=dt;
-    for(let i=0;i<count;i++){
+    for(let i=0;i<rainCount;i++){
      const drop=drops[i];drop.y-=dt*(15+intensity*12);
      if(drop.y<.2){drop.y=13+((i*19)%70)/10;drop.x=Math.sin(i*127.1+dropClock*.1)*13.5;drop.z=Math.cos(i*311.7+dropClock*.1)*13.5;}
      dummy.position.set(x+drop.x,drop.y+2,z+drop.z);
