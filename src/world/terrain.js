@@ -29,8 +29,23 @@ function makeSurfaceMaps(){
 export function createTerrain(scene){
  const g=new THREE.PlaneGeometry(WORLD.size,WORLD.size,WORLD.segments,WORLD.segments);g.rotateX(-Math.PI/2);
  const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,heightAt(x,z));}g.computeVertexNormals();
+ const normals=g.attributes.normal;
+ const colors=new Float32Array(p.count*3);
+ const lowland=new THREE.Color(.82,.91,.75);
+ const exposed=new THREE.Color(.91,.89,.82);
+ const highland=new THREE.Color(.94,.86,.72);
+ const mixed=new THREE.Color();
+ for(let i=0;i<p.count;i++){
+  const elevation=p.getY(i),slope=1-THREE.MathUtils.clamp(normals.getY(i),0,1);
+  const rock=THREE.MathUtils.smoothstep(slope,.12,.58);
+  const altitude=THREE.MathUtils.smoothstep(elevation,3.5,8.5);
+  mixed.copy(lowland).lerp(exposed,rock).lerp(highland,altitude*.48);
+  const variation=1+Math.sin(p.getX(i)*.037+p.getZ(i)*.021)*.018;
+  colors[i*3]=mixed.r*variation;colors[i*3+1]=mixed.g*variation;colors[i*3+2]=mixed.b*variation;
+ }
+ g.setAttribute("color",new THREE.BufferAttribute(colors,3));
  const maps=makeSurfaceMaps();
- const material=new THREE.MeshStandardMaterial({map:maps.color,roughnessMap:maps.rough,bumpMap:maps.bump,bumpScale:.19,roughness:.96,metalness:0});
+ const material=new THREE.MeshStandardMaterial({map:maps.color,vertexColors:true,roughnessMap:maps.rough,bumpMap:maps.bump,bumpScale:.19,roughness:.96,metalness:0});
  const mesh=new THREE.Mesh(g,material);mesh.receiveShadow=true;scene.add(mesh);
  function setQuality(detail=1){
   const factor=THREE.MathUtils.clamp(detail,.45,1.15);
