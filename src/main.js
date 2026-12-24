@@ -339,6 +339,11 @@ function frame(now){
   if(conditionReadout){conditionReadout.classList.toggle("engine-hot",engineThermalState.warning&&!engineThermalState.critical);conditionReadout.classList.toggle("engine-critical",engineThermalState.critical);}
   if(conditionFill)conditionFill.style.width=conditionState.value+"%";
   if(serviceButton){serviceButton.disabled=conditionState.value>=100;serviceButton.textContent=conditionState.value>=100?"VEHICLE HEALTH · 100%":"SERVICE & REPAIR · "+conditionState.repairCost+" CREDITS";}
+  for(const button of document.querySelectorAll("[data-repair]")){
+   const part=button.dataset.repair,rates={engine:8,tyres:5,suspension:6},health=conditionState[part],cost=Math.ceil((100-health)*rates[part]);
+   button.disabled=health>=100;
+   button.textContent=health>=100?part.toUpperCase()+" · 100%": "REPAIR "+part.toUpperCase()+" · "+health+"% · "+cost+" CR";
+  }
   minimap.update(driving.x,driving.z,driving.heading,expeditionState.current-1,expeditionState.finished);
   statusTimer=.2;
  }
