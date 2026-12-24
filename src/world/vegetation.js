@@ -19,11 +19,11 @@ function addWind(material,kind){
   s.uniforms.uTime=u.time;s.uniforms.uVehicle=u.vehicle;s.uniforms.uSpeed=u.speed;
   s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nuniform float uTime; uniform vec2 uVehicle; uniform float uSpeed;");
   const body=kind==="grass"
-   ?"float w=clamp((position.y+.26)/.52,0.0,1.0); float wave=sin(uTime*1.8+instanceMatrix[3].x*.11+instanceMatrix[3].z*.09); transformed.x+=wave*.12*w; transformed.z+=cos(uTime*1.4+instanceMatrix[3].z*.08)*.07*w;"
+   ?"float w=clamp((position.y+.26)/.52,0.0,1.0); float wave=sin(uTime*1.8+instanceMatrix[3].x*.11+instanceMatrix[3].z*.09); transformed.x+=wave*.12*w; transformed.z+=cos(uTime*1.4+instanceMatrix[3].z*.08)*.07*w; float lod=1.0-smoothstep(92.0,148.0,length(instanceMatrix[3].xz-uVehicle)); transformed*=max(lod,.001);"
    :"float w=clamp(position.y+.3,0.0,1.0); float wave=sin(uTime*1.15+instanceMatrix[3].x*.08+instanceMatrix[3].z*.07); vec2 away=instanceMatrix[3].xz-uVehicle; float d=max(length(away),.001); float push=clamp(1.0-d/4.5,0.0,1.0)*uSpeed*.06; transformed.x+=wave*.13*w+away.x/d*push*w; transformed.z+=cos(uTime+instanceMatrix[3].z*.1)*.08*w+away.y/d*push*w; float lod=1.0-smoothstep(118.0,168.0,length(instanceMatrix[3].xz-uVehicle)); transformed*=max(lod,.001);";
   s.vertexShader=s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n"+body);
  };
- material.customProgramCacheKey=()=> "oth-foliage-"+kind+"-lod-v3";return u;
+ material.customProgramCacheKey=()=> "oth-foliage-"+kind+"-lod-v4";return u;
 }
 
 export function createVegetation(scene,heightAt){
