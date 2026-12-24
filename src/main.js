@@ -130,6 +130,16 @@ const shopLabel=button=>button.dataset.label||button.textContent;
 function refreshGarageShop(){
  const credits=exploration.progress.credits;
  if(garageWallet)garageWallet.textContent=credits.toLocaleString("en-US")+" CREDITS";
+ const collectionLabels={trailSUV:"TRAIL SUV",pickup:"4×4 PICKUP",expedition:"EXPEDITION WAGON"};
+ for(const item of document.querySelectorAll("[data-vehicle-collection]")){
+  const model=item.dataset.vehicleCollection,owned=model==="trailSUV"||!!ownedUpgrades["vehicle:"+model],selected=(garageMods.vehicle||"trailSUV")===model;
+  item.textContent=selected?"OWNED · SELECTED":owned?"OWNED · AVAILABLE":("LOCKED · "+(model==="pickup"?"1,200":"1,800")+" CREDITS");
+  item.classList.toggle("owned",owned);item.classList.toggle("selected",selected);
+ }
+ const stage=Math.max(1,Math.min(4,Number(garageMods.engineStage)||1)),stageSpeed=[17,18.5,20.5,23][stage-1],stagePower=[1,1.12,1.27,1.43][stage-1],drive=garageMods.drivetrain||"4wd",low=drive==="4lo";
+ const spec={model:collectionLabels[garageMods.vehicle||"trailSUV"]||"TRAIL SUV",engine:"STAGE "+stage,drivetrain:drive.toUpperCase(),tyres:(garageMods.tire||"standard").toUpperCase(),speed:(stageSpeed*(low?.48:1)).toFixed(1)+" u/s",power:"×"+(stagePower*(low?1.32:1)).toFixed(2),lift:(garageMods.lift||"stock").toUpperCase(),rims:(garageMods.rim||"stock").toUpperCase()};
+ for(const [key,value] of Object.entries(spec)){const node=document.querySelector("#spec-"+key);if(node)node.textContent=value;}
+ const live=document.querySelector("#spec-live-speed");if(live)live.textContent=(Math.abs(driving.speed)||0).toFixed(1)+" u/s";
  for(const button of document.querySelectorAll("[data-shop-mod]")){
   const id=button.dataset.shopMod+":"+button.dataset.value,owned=!!ownedUpgrades[id],active=garageMods[button.dataset.shopMod]===button.dataset.value;
   button.textContent=active?"EQUIPPED · "+shopLabel(button):owned?"EQUIP · "+shopLabel(button):"BUY · "+shopLabel(button)+" · "+Number(button.dataset.cost).toLocaleString("en-US");
@@ -151,7 +161,7 @@ document.querySelectorAll("[data-shop-mod]").forEach(button=>button.addEventList
   ownedUpgrades[id]=true;localStorage.setItem("oth-owned-upgrades",JSON.stringify(ownedUpgrades));
  }
  car.userData.applyModification(key,value);garageMods[key]=value;
- if(key==="engineStage")driving.engineStage=Number(value);
+ if(key==="engineStage")driving.engineStage=Number(value);\n if(key==="vehicle"||key==="engineStage"||key==="tire"||key==="lift"||key==="rim"||key==="drivetrain")refreshGarageShop();
  localStorage.setItem("oth-garage-mods",JSON.stringify(garageMods));
  document.querySelectorAll("[data-shop-mod]").forEach(item=>item.classList.toggle("active",item===button&&item.dataset.shopMod===key));
  document.querySelectorAll("[data-mod]").forEach(item=>item.classList.toggle("active",item.dataset.mod===key&&item.dataset.value===value));
