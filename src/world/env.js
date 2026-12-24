@@ -19,6 +19,8 @@ export function createEnvironment(scene,heightAt){
   crown.position.set(x,ground+h+1.6,z);crown.castShadow=true;scene.add(crown);
  }
 
+ const dummy=new THREE.Object3D();
+
  // Exposed tree roots: tapered, terrain-hugging radial roots.
  const rootMat=new THREE.MeshStandardMaterial({color:0x51402f,roughness:1});
  const rootGeo=new THREE.CylinderGeometry(.035,.14,1,8,2);
@@ -37,7 +39,6 @@ export function createEnvironment(scene,heightAt){
  }
  roots.count=rootIndex;roots.castShadow=true;roots.receiveShadow=true;scene.add(roots);
 
- const dummy=new THREE.Object3D();
  const rockMat=new THREE.MeshStandardMaterial({color:0x77766d,roughness:.96});
  const rockField=getRockField();
  const rocks=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,2),rockMat,rockField.length);
