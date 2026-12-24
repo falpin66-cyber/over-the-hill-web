@@ -90,8 +90,9 @@ export function createEnvironment(scene,heightAt){
  }
  mud.instanceMatrix.needsUpdate=true;scene.add(mud);
 
- const waterMat=new THREE.MeshStandardMaterial({
-  color:0x46534e,roughness:.22,metalness:.12,transparent:true,opacity:.88
+ const waterMat=new THREE.MeshPhysicalMaterial({
+  color:0x46534e,roughness:.2,metalness:.08,transparent:true,opacity:.9,
+  clearcoat:.82,clearcoatRoughness:.12,reflectivity:.72
  });
  const puddles=new THREE.InstancedMesh(new THREE.CircleGeometry(1,24),waterMat,24);
  for(let i=0;i<24;i++){
