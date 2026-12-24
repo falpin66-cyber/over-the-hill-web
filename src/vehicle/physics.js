@@ -71,7 +71,8 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  const drag=state.speed*(Math.abs(state.speed)>.2?(mud?1.12:rockContact?.94:.72):2.2);
  state.speed+=(engineAcceleration+gravityAlongSlope-drag)*dt;
  const stageTopSpeed=[17,18.5,20.5,23][stage-1]*(.82+.18*engineHealthValue)*(lowRange?.48:1);
- state.speed=clamp(state.speed,mud?-4.1*(lowRange?1:1):-5.5,mud?stageTopSpeed*.74:stageTopSpeed);\n if(input.brake)state.speed=Math.sign(state.speed)*Math.max(0,Math.abs(state.speed)-22*dt);
+ state.speed=clamp(state.speed,mud?-4.1*(lowRange?1:1):-5.5,mud?stageTopSpeed*.74:stageTopSpeed);
+ if(input.brake)state.speed=Math.sign(state.speed)*Math.max(0,Math.abs(state.speed)-22*dt);
  if(!throttle&&Math.abs(state.speed)<.16)state.speed=0;
  const steerTarget=(input.left?1:0)-(input.right?1:0);
  const speedFactor=clamp(Math.abs(state.speed)/5,0,1);
