@@ -1,0 +1,14 @@
+import * as THREE from "three";
+const LANDMARKS=[{x:-38,z:48,name:"OLD STONE ARCH",kind:"arch"},{x:42,z:91,name:"EAGLE'S LOOKOUT",kind:"obelisk"},{x:27,z:164,name:"FAR RIDGE MONUMENT",kind:"obelisk"}];
+export function createDiscoverySystem(scene,heightAt){
+ const key="oth-discovered-landmarks";let discovered=[];try{discovered=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(discovered))discovered=[];}catch{}
+ const sites=[],stone=new THREE.MeshStandardMaterial({color:0x77796e,roughness:1}),edge=new THREE.MeshStandardMaterial({color:0xaaa18a,roughness:.95}),glow=new THREE.MeshStandardMaterial({color:0xe9c68a,emissive:0x98652d,emissiveIntensity:1.15});
+ for(const item of LANDMARKS){const group=new THREE.Group();group.position.set(item.x,heightAt(item.x,item.z),item.z);scene.add(group);
+  if(item.kind==="arch"){for(const side of [-1,1]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(1.65,7,1.8),stone);pillar.position.set(side*3.1,3.5,0);group.add(pillar);const cap=new THREE.Mesh(new THREE.BoxGeometry(2.1,.55,2.2),edge);cap.position.set(side*3.1,7.05,0);group.add(cap);}const lintel=new THREE.Mesh(new THREE.BoxGeometry(7.5,1.65,2),stone);lintel.position.y=7.1;group.add(lintel);const keystone=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.8,2.15),glow);keystone.position.set(0,7.05,0);group.add(keystone);const rubble=new THREE.Mesh(new THREE.DodecahedronGeometry(1.15,0),stone);rubble.position.set(-4,.65,1.2);group.add(rubble);const rubble2=new THREE.Mesh(new THREE.DodecahedronGeometry(.9,0),stone);rubble2.position.set(4,.55,-1.4);group.add(rubble2);}
+  else{const base=new THREE.Mesh(new THREE.CylinderGeometry(2.5,3.1,.8,6),stone);base.position.y=.4;group.add(base);const plinth=new THREE.Mesh(new THREE.BoxGeometry(2.1,2.2,2.1),edge);plinth.position.y=1.8;group.add(plinth);const spire=new THREE.Mesh(new THREE.ConeGeometry(1.25,4.2,5),stone);spire.position.y=4.8;group.add(spire);const inlay=new THREE.Mesh(new THREE.BoxGeometry(.18,2.1,.12),glow);inlay.position.set(0,2.1,1.08);group.add(inlay);}
+  const halo=new THREE.Mesh(new THREE.TorusGeometry(2.6,.07,8,36),glow);halo.rotation.x=Math.PI/2;halo.position.y=.18;group.add(halo);sites.push({halo,item,found:discovered.includes(item.name)});
+ }
+ let latest="",latestTimer=0;function persist(){try{localStorage.setItem(key,JSON.stringify(discovered));}catch{}}
+ function update(dt,x,z){latestTimer=Math.max(0,latestTimer-dt);const newlyDiscovered=[];for(const site of sites){site.halo.rotation.z+=dt*.32;if(!site.found&&Math.hypot(site.item.x-x,site.item.z-z)<10){site.found=true;discovered.push(site.item.name);newlyDiscovered.push(site.item.name);latest=site.item.name;latestTimer=6;}}if(newlyDiscovered.length)persist();return {newlyDiscovered,total:discovered.length,available:LANDMARKS.length,last:latest,message:latestTimer>0?"LANDMARK DISCOVERED · "+latest:""};}
+ return {update,get progress(){return {discovered:[...discovered],total:LANDMARKS.length};}};
+}
