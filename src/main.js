@@ -98,6 +98,7 @@ const driving=createDrivingState();
 const vehicleCondition=createVehicleCondition();
 let conditionState=vehicleCondition.update(0,0,"DRY",0,0);
 driving.vehicleCondition=conditionState.value/100;
+ driving.engineHealth=conditionState.engine/100;driving.tireHealth=conditionState.tyres/100;driving.suspensionHealth=conditionState.suspension/100;
 const audio=createAudio();
 const winch=createWinch(scene,heightAt);
 const winchButton=document.querySelector("#winch-button");
@@ -116,6 +117,7 @@ const garageFeedback=document.querySelector("#garage-feedback");
 const garageWallet=document.querySelector("#garage-wallet");
 const conditionReadout=document.querySelector("#condition-readout");
 const conditionFill=document.querySelector("#condition-fill");
+const componentReadout=document.querySelector("#component-readout");
 const serviceButton=document.querySelector("#service-repair");
 const hoodToggle=document.querySelector("#hood-toggle");
 let hoodOpen=false;
@@ -161,7 +163,8 @@ document.querySelectorAll("[data-shop-mod]").forEach(button=>button.addEventList
   ownedUpgrades[id]=true;localStorage.setItem("oth-owned-upgrades",JSON.stringify(ownedUpgrades));
  }
  car.userData.applyModification(key,value);garageMods[key]=value;
- if(key==="engineStage")driving.engineStage=Number(value);\n if(key==="vehicle"||key==="engineStage"||key==="tire"||key==="lift"||key==="rim"||key==="drivetrain")refreshGarageShop();
+ if(key==="engineStage")driving.engineStage=Number(value);
+ if(key==="vehicle"||key==="engineStage"||key==="tire"||key==="lift"||key==="rim"||key==="drivetrain")refreshGarageShop();
  localStorage.setItem("oth-garage-mods",JSON.stringify(garageMods));
  document.querySelectorAll("[data-shop-mod]").forEach(item=>item.classList.toggle("active",item===button&&item.dataset.shopMod===key));
  document.querySelectorAll("[data-mod]").forEach(item=>item.classList.toggle("active",item.dataset.mod===key&&item.dataset.value===value));
@@ -256,6 +259,7 @@ function frame(now){
   if(contractProgress)contractProgress.textContent="CONTRACT "+contractState.completed+" / "+contractState.total;
   if(discoveryStatus)discoveryStatus.textContent="LANDMARKS "+discoveryState.total+" / "+discoveryState.available+(discoveryState.message?" · "+discoveryState.message:"");
   if(conditionReadout)conditionReadout.textContent="VEHICLE "+conditionState.value+"%";
+  if(componentReadout)componentReadout.textContent="ENGINE "+conditionState.engine+"% · TYRES "+conditionState.tyres+"% · SUSPENSION "+conditionState.suspension+"%";
   if(conditionFill)conditionFill.style.width=conditionState.value+"%";
   if(serviceButton){serviceButton.disabled=conditionState.value>=100;serviceButton.textContent=conditionState.value>=100?"VEHICLE HEALTH · 100%":"SERVICE & REPAIR · "+conditionState.repairCost+" CREDITS";}
   minimap.update(driving.x,driving.z,driving.heading,expeditionState.current-1,expeditionState.finished);
