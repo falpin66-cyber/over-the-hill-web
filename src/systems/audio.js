@@ -1,5 +1,5 @@
 export function createAudio(){
- let ctx=null,master=null,engineGain=null,gravelGain=null,rainGain=null,squealGain=null,impactGain=null,squealOsc=null,oscA=null,oscB=null,gravelSource=null,gravelFilter=null,rainFilter=null,squealFilter=null,impactFilter=null,engineLfo=null,engineLfoDepth=null,lastImpactTime=-1;
+ let ctx=null,master=null,engineGain=null,engineFilter=null,engineNoiseGain=null,engineNoiseFilter=null,gravelGain=null,rainGain=null,squealGain=null,impactGain=null,squealOsc=null,oscA=null,oscB=null,oscC=null,gravelSource=null,gravelFilter=null,rainFilter=null,squealFilter=null,impactFilter=null,engineLfo=null,engineLfoDepth=null,lastImpactTime=-1;
  let started=false;
  const smooth=(param,value,time=.12)=>param.setTargetAtTime(value,ctx.currentTime,time);
  function start(){
@@ -9,10 +9,12 @@ export function createAudio(){
    ctx=new AudioContextClass();
    master=ctx.createGain();master.gain.value=.42;master.connect(ctx.destination);
    engineGain=ctx.createGain();engineGain.gain.value=0;engineGain.connect(master);
-   const engineFilter=ctx.createBiquadFilter();engineFilter.type="lowpass";engineFilter.frequency.value=420;engineFilter.Q.value=.7;engineFilter.connect(engineGain);
+   engineFilter=ctx.createBiquadFilter();engineFilter.type="lowpass";engineFilter.frequency.value=520;engineFilter.Q.value=.85;engineFilter.connect(engineGain);
    oscA=ctx.createOscillator();oscA.type="sawtooth";oscA.frequency.value=38;oscA.connect(engineFilter);oscA.start();
    const harmonic=ctx.createGain();harmonic.gain.value=.22;harmonic.connect(engineFilter);
    oscB=ctx.createOscillator();oscB.type="triangle";oscB.frequency.value=76;oscB.connect(harmonic);oscB.start();
+   const upperHarmonic=ctx.createGain();upperHarmonic.gain.value=.075;upperHarmonic.connect(engineFilter);
+   oscC=ctx.createOscillator();oscC.type="square";oscC.frequency.value=114;oscC.connect(upperHarmonic);oscC.start();
    engineLfo=ctx.createOscillator();engineLfo.type="sine";engineLfo.frequency.value=6.5;
    engineLfoDepth=ctx.createGain();engineLfoDepth.gain.value=.012;
    engineLfo.connect(engineLfoDepth);engineLfoDepth.connect(engineGain.gain);engineLfo.start();
@@ -22,6 +24,8 @@ export function createAudio(){
    gravelFilter=ctx.createBiquadFilter();gravelFilter.type="lowpass";gravelFilter.frequency.value=900;
    gravelGain=ctx.createGain();gravelGain.gain.value=0;
    gravelSource.connect(gravelFilter);gravelFilter.connect(gravelGain);gravelGain.connect(master);
+   engineNoiseFilter=ctx.createBiquadFilter();engineNoiseFilter.type="bandpass";engineNoiseFilter.frequency.value=720;engineNoiseFilter.Q.value=.65;
+   engineNoiseGain=ctx.createGain();engineNoiseGain.gain.value=0;gravelSource.connect(engineNoiseFilter);engineNoiseFilter.connect(engineNoiseGain);engineNoiseGain.connect(engineGain);
    rainFilter=ctx.createBiquadFilter();rainFilter.type="highpass";rainFilter.frequency.value=1500;
    rainGain=ctx.createGain();rainGain.gain.value=0;
    gravelSource.connect(rainFilter);rainFilter.connect(rainGain);rainGain.connect(master);
@@ -41,9 +45,12 @@ export function createAudio(){
   if(!ctx||!started||ctx.state!=="running")return;
   const velocity=Math.min(1,Math.abs(speed)/22);
   const load=Math.max(0,Math.min(1,throttle));
-  const rpm=38+velocity*62+load*24+(drivetrain==="4lo"?-7:0)+(reverse?-5:0)+(diesel?-3:0);
-  smooth(oscA.frequency,rpm,.09);smooth(oscB.frequency,rpm*2,.09);
-  smooth(engineGain.gain,.105+velocity*.105+load*.075,.16);
+  const rpm=34+velocity*76+load*42+(drivetrain==="4lo"?-5:0)+(reverse?-4:0)+(diesel?-2:0);
+  smooth(oscA.frequency,rpm,.075);smooth(oscB.frequency,rpm*2,.075);smooth(oscC.frequency,rpm*3,.075);
+  smooth(engineFilter.frequency,420+velocity*360+load*520,.12);
+  smooth(engineGain.gain,.13+velocity*.13+load*.105,.12);
+  smooth(engineNoiseFilter.frequency,560+load*760+velocity*240,.15);
+  smooth(engineNoiseGain.gain,.012+load*.045+velocity*.012,.12);
   smooth(engineLfo.frequency,5.5+velocity*3.5+(diesel?1.2:0),.2);
   smooth(engineLfoDepth.gain,diesel?.018:.012,.2);
   const surfaceLevel=surface==="MUD"?.018:surface==="ROCK"?.03:.009;
