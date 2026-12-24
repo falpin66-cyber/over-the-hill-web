@@ -7,7 +7,7 @@ export function createCar(){
  const dark=new THREE.MeshStandardMaterial({color:0x202827,roughness:.8});
  const glass=new THREE.MeshStandardMaterial({color:0x52676a,metalness:.18,roughness:.2,transparent:true,opacity:.34,depthWrite:false});
  const bodyParts=new THREE.Group();bodyRig.add(bodyParts);
- let hoodPivot=null,hoodOpen=false;
+ let hoodPivot=null,hoodOpen=false,doorsOpen=false;
  const buildBody=(model="trailSUV")=>{
   bodyParts.traverse(object=>{if(object.isMesh){object.geometry?.dispose();if(object.material&&!([bodyMat,dark,glass].includes(object.material)))object.material.dispose();}});
   bodyParts.clear();
@@ -87,6 +87,36 @@ export function createCar(){
    add(new THREE.BoxGeometry(.16,.045,.045),rubberMat,[x,1.57,.79]);
    add(new THREE.BoxGeometry(.18,.035,.045),trimMat,[x,1.34,-.38]);
   }
+  // Hinged side doors with glazed upper panels and visible handles.
+  const doorPivots=[];
+  for(const side of [-1,1]){
+   const doorPivot=new THREE.Group();
+   doorPivot.position.set(side*1.045,1.43,.30);
+   bodyParts.add(doorPivot);
+   const door=new THREE.Mesh(new THREE.BoxGeometry(.085,.48,1.22),bodyMat);
+   door.position.set(0,-.20,-.61);door.castShadow=true;door.receiveShadow=true;doorPivot.add(door);
+   const window=new THREE.Mesh(new THREE.BoxGeometry(.055,.43,.96),glass);
+   window.position.set(-side*.012,.30,-.60);window.castShadow=true;doorPivot.add(window);
+   const windowFrame=new THREE.Mesh(new THREE.BoxGeometry(.075,.055,1.02),trimMat);
+   windowFrame.position.set(-side*.018,.535,-.60);doorPivot.add(windowFrame);
+   const handle=new THREE.Mesh(new THREE.BoxGeometry(.035,.045,.19),trimMat);
+   handle.position.set(-side*.055,-.12,-.22);doorPivot.add(handle);
+   const lowerTrim=new THREE.Mesh(new THREE.BoxGeometry(.025,.045,1.05),dark);
+   lowerTrim.position.set(-side*.048,-.405,-.61);doorPivot.add(lowerTrim);
+   for(const z of [-.16,-1.02]){
+    const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.13,10),trimMat);
+    hinge.rotation.z=Math.PI/2;hinge.position.set(-side*.02,-.20,z);doorPivot.add(hinge);
+   }
+   doorPivots.push({pivot:doorPivot,side});
+  }
+  root.userData.setDoorsOpen=open=>{doorsOpen=!!open;};
+  root.userData.updateDoors=dt=>{
+   const target=doorsOpen?.78:0;
+   for(const item of doorPivots){
+    const angle=-item.side*target;
+    item.pivot.rotation.y=THREE.MathUtils.damp(item.pivot.rotation.y,angle,5.5,dt);
+   }
+  };
   // Rear cabin crossbar and interior roll protection.
   for(const x of [-.78,.78]){
    const bar=add(new THREE.CylinderGeometry(.035,.035,1.55,8),trimMat,[x,1.88,-.15]);
