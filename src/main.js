@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import "../css/style.css";
 import {createTerrain} from "./world/terrain.js";
+import {createTrails} from "./world/trails.js";
 import {createSky} from "./world/sky.js";
 import {createWeatherSystem} from "./world/weather.js";
 import {createDayNightSystem} from "./world/dayNight.js";
@@ -28,6 +29,7 @@ const scene=new THREE.Scene();
 const skyLights=createSky(scene);
 const dayNight=createDayNightSystem(scene,skyLights);
 const {heightAt,material:terrainMaterial}=createTerrain(scene);
+const trails=createTrails(scene,heightAt);
 const environmentMaterials=createEnvironment(scene,heightAt);
 const vegetation=createVegetation(scene,heightAt);
 const weather=createWeatherSystem(scene,skyLights,terrainMaterial,environmentMaterials.puddleMaterial);
