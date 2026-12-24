@@ -448,7 +448,7 @@ export function createCar(){
   for(const wheel of wheels){
    const lx=wheel.pivot.position.x,lz=wheel.pivot.position.z;
    const wx=x+lx*c+lz*s,wz=z-lx*s+lz*c;
-   const localGround=surfaceAt(wx,wz)-heightAt(x,z);
+   const localGround=surfaceAt(wx,wz)-surfaceAt(x,z);
    const target=THREE.MathUtils.clamp(localGround,-suspension.maxCompression,suspension.maxDroop);
    const acceleration=(target-wheel.compression)*suspension.stiffness-wheel.velocity*suspension.damping;
    wheel.velocity+=acceleration*dt;
