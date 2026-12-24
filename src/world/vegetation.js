@@ -49,7 +49,17 @@ export function createVegetation(scene,heightAt){
  }
  scene.add(grass);
  let elapsed=0;
- return {setQuality(detail){leafUniforms.detail.value=detail;grassUniforms.detail.value=detail;},update(dt,x,z,speed){
+ function setQuality(detail=1){
+  const factor=THREE.MathUtils.clamp(detail,.35,1.18);
+  bush.count=Math.round(1450*factor);
+  grass.count=Math.round(8500*factor);
+  const cast=detail>=.82;
+  bush.castShadow=cast;
+  leafUniforms.detail.value=detail;
+  grassUniforms.detail.value=detail;
+ }
+ setQuality(1);
+ return {setQuality,update(dt,x,z,speed){
   elapsed+=dt;
   for(const u of [leafUniforms,grassUniforms]){u.time.value=elapsed;u.vehicle.value.set(x,z);u.speed.value=Math.min(Math.abs(speed),14);}
  }};
