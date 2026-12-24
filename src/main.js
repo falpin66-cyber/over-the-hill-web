@@ -267,9 +267,9 @@ function frame(now){
   }
   qualityTimer=0;
  }
- vegetation.update(dt,driving.x,driving.z,driving.speed);
  const timeState=dayNight.update(dt);
  const weatherLabel=weather.update(dt,driving.x,driving.z,timeState);
+ vegetation.update(dt,driving.x,driving.z,driving.speed,weather.getIntensity());
  car.userData.updateHeadlights(timeState.nightFactor);
  car.userData.updateRearLights(controls.reverse,driving.speed,timeState.nightFactor,controls.brake||driving.hillDescentBraking);
  car.userData.updateHood(dt);
