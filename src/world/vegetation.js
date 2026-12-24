@@ -50,7 +50,7 @@ export function createVegetation(scene,heightAt){
  scene.add(grass);
  let elapsed=0;
  function setQuality(detail=1){
-  const factor=THREE.MathUtils.clamp(detail,.35,1.18);
+  const factor=THREE.MathUtils.clamp(detail,.35,1);
   bush.count=Math.round(1450*factor);
   grass.count=Math.round(8500*factor);
   const cast=detail>=.82;
