@@ -77,9 +77,9 @@ export function createCar(){
    springPoints.push(new THREE.Vector3(Math.cos(a)*.075,(t-.5)*.42,Math.sin(a)*.075));
   }
   const springCurve=new THREE.CatmullRomCurve3(springPoints);
-  const spring=new THREE.Mesh(new THREE.TubeGeometry(springCurve,springTurns*12,.018,6,false),accessoryMetal);
+  const spring=new THREE.Mesh(new THREE.TubeGeometry(springCurve,springTurns*12,.018,6,false),wheelMetal);
   spring.position.set(x*.78,.83,z);root.add(spring);
-  const shockBody=new THREE.Mesh(new THREE.CylinderGeometry(.052,.052,.4,10),accessoryDark);
+  const shockBody=new THREE.Mesh(new THREE.CylinderGeometry(.052,.052,.4,10),dark);
   shockBody.position.set(x*.78,.83,z);root.add(shockBody);
   const shockRod=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.28,8),wheelMetal);
   shockRod.position.set(x*.78,.62,z);root.add(shockRod);
