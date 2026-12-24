@@ -440,6 +440,15 @@ export function createCar(){
   updateUnderbody();
  };
  root.userData.applyModification=(key,value)=>{
+  if(key==="suspensionMode"){
+   const modes={
+    comfort:{stiffness:27,damping:10.5,maxCompression:.34,maxDroop:.22},
+    trail:{stiffness:34,damping:8.5,maxCompression:.30,maxDroop:.20},
+    rock:{stiffness:42,damping:7.2,maxCompression:.38,maxDroop:.28}
+   };
+   const config=modes[value]||modes.trail;
+   Object.assign(suspension,config);
+  }
   if(key==="tire"){
    const configs={
     standard:{radius:.48,width:.32,baseY:.55,lug:.0},
