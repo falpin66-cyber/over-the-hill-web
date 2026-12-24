@@ -83,6 +83,9 @@ const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500);
 camera.position.set(0,7,-11);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:innerWidth>700,powerPreference:"high-performance"});
 let adaptivePixelRatio=Math.min(devicePixelRatio,innerWidth<700?1.25:1.65);
+let graphicsQuality="auto";
+const graphicsToggle=document.querySelector("#graphics-toggle"),graphicsPanel=document.querySelector("#graphics-panel"),graphicsDescription=document.querySelector("#graphics-description");
+const graphicsProfiles={low:{ratio:.78,shadows:false,detail:.62,label:"LOW · PERFORMANCE",description:"Lowest render resolution, simplified distant foliage and shadows disabled."},medium:{ratio:1,shadows:true,detail:.82,label:"MEDIUM · BALANCED",description:"Balanced resolution, normal shadows and reduced distant foliage detail."},high:{ratio:1.35,shadows:true,detail:1,label:"HIGH · QUALITY",description:"Higher render resolution, full foliage distance and dynamic shadows."},ultra:{ratio:1.75,shadows:true,detail:1.18,label:"ULTRA · MAXIMUM",description:"Maximum supported render resolution, full foliage distance and shadows. Performance depends on your device."}};
 renderer.setPixelRatio(adaptivePixelRatio);
 renderer.setSize(innerWidth,innerHeight);
 let frameTimeAverage=16.7,qualityTimer=0;
@@ -115,7 +118,7 @@ canvas.addEventListener("pointerdown",event=>{if(!inspectionView)return;inspecti
 canvas.addEventListener("pointermove",event=>{if(!inspectionView||inspectionPointer!==event.pointerId)return;const dx=event.clientX-lastPointerX,dy=event.clientY-lastPointerY;lastPointerX=event.clientX;lastPointerY=event.clientY;driving.inspectionYaw=(driving.inspectionYaw||0)-dx*.008;driving.inspectionPitch=THREE.MathUtils.clamp((driving.inspectionPitch??.34)+dy*.006,.08,1.05);});
 const stopInspectionDrag=event=>{if(inspectionPointer===event.pointerId)inspectionPointer=null;};
 canvas.addEventListener("pointerup",stopInspectionDrag);canvas.addEventListener("pointercancel",stopInspectionDrag);
-const garagePanel=document.querySelector("#garage-panel");
+graphicsToggle?.addEventListener("click",()=>{const open=graphicsPanel.hidden;graphicsPanel.hidden=!open;graphicsToggle.setAttribute("aria-expanded",String(open));});\ndocument.querySelector("#graphics-close")?.addEventListener("click",()=>{graphicsPanel.hidden=true;graphicsToggle?.setAttribute("aria-expanded","false");});\ndocument.querySelectorAll("[data-quality]").forEach(button=>button.addEventListener("click",()=>setGraphicsQuality(button.dataset.quality)));\nconst garagePanel=document.querySelector("#garage-panel");
 const garageFeedback=document.querySelector("#garage-feedback");
 const garageWallet=document.querySelector("#garage-wallet");
 const conditionReadout=document.querySelector("#condition-readout");
@@ -191,21 +194,21 @@ addEventListener("keydown",e=>{if(e.code==="KeyE"&&!e.repeat){toggleWinch();e.pr
 let previous=performance.now();
 let statusTimer=0;
 
-function resize(){
+function setGraphicsQuality(mode){\n graphicsQuality=graphicsProfiles[mode]?mode:"auto";\n if(graphicsQuality==="auto"){\n  adaptivePixelRatio=Math.min(devicePixelRatio,innerWidth<700?1.25:1.65);\n  renderer.shadowMap.enabled=true;\n  vegetation.setQuality(1);\n  if(graphicsDescription)graphicsDescription.textContent="Automatically balances image quality and performance.";\n }else{\n  const profile=graphicsProfiles[graphicsQuality];\n  adaptivePixelRatio=Math.min(devicePixelRatio,profile.ratio*(innerWidth<700?.88:1));\n  renderer.shadowMap.enabled=profile.shadows;\n  vegetation.setQuality(profile.detail);\n  if(graphicsDescription)graphicsDescription.textContent=profile.description;\n }\n renderer.setPixelRatio(adaptivePixelRatio);renderer.setSize(innerWidth,innerHeight,false);\n if(graphicsToggle)graphicsToggle.textContent="GRAPHICS · "+(graphicsQuality==="auto"?"AUTO":graphicsQuality.toUpperCase());\n document.querySelectorAll("[data-quality]").forEach(button=>button.classList.toggle("active",button.dataset.quality===graphicsQuality));\n try{localStorage.setItem("oth-graphics-quality",graphicsQuality);}catch{}\n}\ntry{graphicsQuality=localStorage.getItem("oth-graphics-quality")||"auto";}catch{graphicsQuality="auto";}\nfunction resize(){
  camera.aspect=innerWidth/innerHeight;
  camera.fov=innerWidth/innerHeight<.7?64:58;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
  renderer.setPixelRatio(adaptivePixelRatio);
 }
-addEventListener("resize",resize);
+addEventListener("resize",resize);\nsetGraphicsQuality(graphicsQuality);
 
 function frame(now){
  const dt=Math.min((now-previous)/1000,.04);
  previous=now;
  frameTimeAverage+=(dt*1000-frameTimeAverage)*.06;
  qualityTimer+=dt;
- if(qualityTimer>1.5){
+ if(qualityTimer>1.5&&graphicsQuality==="auto"){
   const mobile=innerWidth<700,maxRatio=Math.min(devicePixelRatio,mobile?1.25:1.65),minRatio=Math.min(maxRatio,mobile?.85:1);
   let nextRatio=adaptivePixelRatio;
   if(frameTimeAverage>23)nextRatio=Math.max(minRatio,adaptivePixelRatio-.1);
@@ -254,7 +257,7 @@ function frame(now){
   const slope=Math.abs(driving.pitch)*57.2958;
   terrainStatus.textContent=(driving.drivetrain||"4wd").toUpperCase()+" · "+(driving.surface==="MUD"?"MUD · LOW TRACTION":driving.surface==="ROCK"?"ROCKY · SUSPENSION ACTIVE":slope>18?"STEEP GRADE":slope>8?"ROUGH TERRAIN":"ALL-TERRAIN");
   weatherStatus.textContent=weatherLabel;
-  if(qualityStatus)qualityStatus.textContent="AUTO QUALITY · "+adaptivePixelRatio.toFixed(2)+"×";
+  if(qualityStatus)qualityStatus.textContent=(graphicsQuality==="auto"?"AUTO":graphicsQuality.toUpperCase())+" · "+adaptivePixelRatio.toFixed(2)+"×";
   const timeStatus=document.querySelector("#time-status");
   if(timeStatus)timeStatus.textContent=timeState.label;
   if(expeditionName)expeditionName.textContent=expeditionState.name;
