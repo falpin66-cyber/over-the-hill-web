@@ -271,7 +271,7 @@ function frame(now){
  car.userData.updateSurfaceAppearance(dt,weatherLabel,driving.surface);
  dust.update(dt,driving.x,driving.z,driving.heading,driving.speed,driving.surface,weatherLabel);
  dieselSmoke.update(dt,car.userData.dieselEnabled,controls.forward,driving.speed);
- audio.update(driving.speed,controls.forward?1:0,driving.drivetrain,driving.surface,car.userData.dieselEnabled,controls.reverse,weatherLabel,driving.tireSlip);
+ audio.update(driving.speed,controls.forward?1:0,driving.drivetrain,driving.surface,car.userData.dieselEnabled,controls.reverse,weatherLabel,driving.tireSlip,car.userData.suspensionImpact);
  mudDeformation.update(dt,driving.x,driving.z,driving.heading,driving.speed);
  expeditionState=exploration.update(dt,driving.x,driving.z);
  campState=camping.update(dt,driving.x,driving.z,timeState.nightFactor);
