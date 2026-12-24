@@ -143,5 +143,21 @@ export function createEnvironment(scene,heightAt){
   dummy.updateMatrix();puddles.setMatrixAt(i,dummy.matrix);
  }
  puddles.instanceMatrix.needsUpdate=true;scene.add(puddles);
- return {puddleMaterial:waterMat,mudMaterial:mudMat};
+ function setQuality(detail=1){
+  const factor=THREE.MathUtils.clamp(detail,.35,1);
+  trunks.count=Math.round(145*factor);
+  crowns.forEach((mesh,index)=>{mesh.count=Math.round(crownCounts[index]*factor);});
+  roots.count=Math.round(rootIndex*factor);
+  rocks.count=Math.round(placed*factor);
+  pebbles.count=Math.round(1800*factor);
+  slopeStones.count=Math.round(stoneCount*factor);
+  grass.count=Math.round(1250*factor);
+  mud.count=Math.max(12,Math.round(46*factor));
+  puddles.count=Math.max(8,Math.round(24*factor));
+  const cast=factor>=.7;
+  trunks.castShadow=cast;crowns.forEach(mesh=>mesh.castShadow=cast);
+  roots.castShadow=cast;rocks.castShadow=cast;slopeStones.castShadow=cast;
+ }
+ setQuality(1);
+ return {puddleMaterial:waterMat,mudMaterial:mudMat,setQuality};
 }
