@@ -282,7 +282,7 @@ function frame(now){
  driving.engineHealth=conditionState.engine/100;driving.tireHealth=conditionState.tyres/100;driving.suspensionHealth=conditionState.suspension/100;
  engineThermalState=engineThermal.update(dt,controls.forward||controls.reverse?1:0,driving.speed,driving.surface,driving.drivetrain,weatherLabel,Math.max(0,driving.pitch),hoodOpen);
  driving.engineTemperature=engineThermalState.temperature;driving.overheatFactor=engineThermalState.overheatFactor;
- const ground=stepVehicle(driving,controls,dt,heightAt,surfaceAt);
+ const ground=stepVehicle(driving,controls,dt,heightAt,surfaceAt,weather.getIntensity());
  car.userData.updateSteering(driving.steer,dt);
  winch.update(driving,{y:ground},dt);
   if(!winch.active&&winchButton?.getAttribute("aria-pressed")==="true"){winchButton.classList.remove("pressed");winchButton.setAttribute("aria-pressed","false");winchButton.textContent="WINCH";}
