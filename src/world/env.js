@@ -26,7 +26,7 @@ export function createEnvironment(scene,heightAt){
  let placed=0;
  for(const rock of rockField){
   dummy.position.set(rock.x,heightAt(rock.x,rock.z)+rock.scale*.45,rock.z);
-  dummy.rotation.set((placed%5)*.17,rock.yaw,(placed%7)*.12);
+  dummy.rotation.set((rock.index%5)*.17,rock.yaw,(rock.index%7)*.12);
   dummy.scale.set(rock.sx,rock.sy,rock.sz);
   dummy.updateMatrix();rocks.setMatrixAt(placed++,dummy.matrix);
  }
