@@ -1,8 +1,7 @@
 import * as THREE from "three";
 
 export function createCar(){
- const root=new THREE.Group();
- const bodyRig=new THREE.Group();
+ const root=new THREE.Group(),bodyRig=new THREE.Group();
  root.userData.bodyRig=bodyRig;
  const bodyMat=new THREE.MeshStandardMaterial({color:0x9d4f32,metalness:.18,roughness:.48});
  const dark=new THREE.MeshStandardMaterial({color:0x202827,roughness:.8});
@@ -14,10 +13,11 @@ export function createCar(){
  const hood=new THREE.Mesh(new THREE.BoxGeometry(2.05,.18,1.15),bodyMat);
  hood.position.set(0,1.48,1.15);hood.castShadow=true;bodyRig.add(hood);
  const wheelMetal=new THREE.MeshStandardMaterial({color:0x9a9b91,metalness:.7,roughness:.3});
+ const blackRim=new THREE.MeshStandardMaterial({color:0x242a2a,metalness:.78,roughness:.28});
+ const bronzeRim=new THREE.MeshStandardMaterial({color:0x95623c,metalness:.72,roughness:.3});
  const wheels=[];
  for(const x of [-1,1])for(const z of [-1.25,1.25]){
-  const pivot=new THREE.Group();
-  pivot.position.set(x*1.08,.55,z);
+  const pivot=new THREE.Group();pivot.position.set(x*1.08,.55,z);
   const tire=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.32,24),dark);
   tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);
   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.335,16),wheelMetal);
@@ -25,7 +25,7 @@ export function createCar(){
   const tread=new THREE.Mesh(new THREE.TorusGeometry(.435,.045,5,24),dark);
   tread.rotation.y=Math.PI/2;pivot.add(tread);
   root.add(pivot);
-  wheels.push({pivot,baseY:.55,phase:0,velocity:0,compression:0,front:z>0});
+  wheels.push({pivot,tire,hub,tread,baseY:.55,phase:0,velocity:0,compression:0,front:z>0,lugs:[]});
  }
  const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.25,.2,.2),dark);
  bumper.position.set(0,.72,1.95);bodyRig.add(bumper);
@@ -46,7 +46,46 @@ export function createCar(){
    for(const part of wheel.pivot.children)part.rotation.x=wheel.phase;
   }
  };
-
+ root.userData.applyModification=(key,value)=>{
+  if(key==="tire"){
+   const configs={
+    standard:{radius:.48,width:.32,baseY:.55,lug:.0},
+    allterrain:{radius:.53,width:.36,baseY:.60,lug:.055},
+    mudterrain:{radius:.58,width:.40,baseY:.65,lug:.085}
+   };
+   const cfg=configs[value]??configs.standard;
+   suspension.maxCompression=value==="mudterrain"?.34:.30;
+   for(const wheel of wheels){
+    wheel.baseY=cfg.baseY;
+    wheel.tire.geometry.dispose();wheel.tire.geometry=new THREE.CylinderGeometry(cfg.radius,cfg.radius,cfg.width,28);
+    wheel.tread.geometry.dispose();wheel.tread.geometry=new THREE.TorusGeometry(cfg.radius*.91,.045+(cfg.lug*.22),5,28);
+    wheel.hub.position.x=0;wheel.hub.geometry.dispose();wheel.hub.geometry=new THREE.CylinderGeometry(value==="mudterrain"?.205:.19,value==="mudterrain"?.205:.19,cfg.width+.015,20);
+    for(const lug of wheel.lugs){wheel.pivot.remove(lug);lug.geometry.dispose();}
+    wheel.lugs=[];
+    if(cfg.lug>0){
+     const lugMat=dark;
+     const count=value==="mudterrain"?20:16;
+     for(let i=0;i<count;i++){
+      const a=i/count*Math.PI*2;
+      const lug=new THREE.Mesh(new THREE.BoxGeometry(.13,cfg.width*.92,cfg.lug),lugMat);
+      lug.position.set(Math.sin(a)*(cfg.radius-cfg.lug*.25),0,Math.cos(a)*(cfg.radius-cfg.lug*.25));
+      lug.rotation.y=a;lug.castShadow=true;wheel.pivot.add(lug);wheel.lugs.push(lug);
+     }
+    }
+   }
+  }
+  if(key==="rim"){
+   const mat=value==="bronze"?bronzeRim:value==="black"?blackRim:wheelMetal;
+   for(const wheel of wheels){wheel.hub.material=mat;wheel.hub.scale.setScalar(value==="beadlock"?1.13:1);}
+  }
+  if(key==="lift"){
+   const lift=value==="high"? .18:value==="medium"?.09:0;
+   for(const wheel of wheels)wheel.baseY=(wheel.baseY>=.64?.65:wheel.baseY>=.59?.60:.55)+lift;
+   bodyRig.position.y=lift;
+  }
+  if(key==="engine")root.userData.dieselEnabled=value==="diesel";
+  root.userData.modifications={...(root.userData.modifications??{}),[key]:value};
+ };
  const headlightLens=new THREE.MeshStandardMaterial({color:0xd9e8e5,emissive:0xffffff,emissiveIntensity:.08,roughness:.22});
  const headlightLights=[];
  for(const x of [-.68,.68]){
@@ -62,5 +101,6 @@ export function createCar(){
   for(const lamp of headlightLights)lamp.intensity=amount*8.5;
   headlightLens.emissiveIntensity=.08+amount*1.6;
  };
+ root.userData.applyModification("tire","standard");
  return root;
 }
