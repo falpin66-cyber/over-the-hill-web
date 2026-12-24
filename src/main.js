@@ -67,7 +67,7 @@ function frame(now){
  winch.update(driving,{y:ground},dt);
  car.position.set(driving.x,ground,driving.z);
  car.rotation.set(driving.pitch,driving.heading, -driving.roll,"YXZ");
- car.userData.updateWheels(driving.speed,dt,heightAt,driving.x,driving.z,driving.heading);
+ car.userData.updateWheels(driving.speed,dt,heightAt,driving.x,driving.z,driving.heading,driving.steer);
  tireTracks.update(driving.x,driving.z,driving.heading,driving.speed);
  waterSplashes.update(dt,driving.x,driving.z,driving.heading,driving.speed);
  mudSpray.update(dt,driving.x,driving.z,driving.heading,driving.speed);
@@ -78,7 +78,7 @@ function frame(now){
  if(statusTimer<=0){
   status.textContent=`EXPLORER · ${Math.round(Math.abs(driving.speed)*3.6)} KM/H`;
   const slope=Math.abs(driving.pitch)*57.2958;
-  terrainStatus.textContent=slope>18?"STEEP GRADE · 4WD":slope>8?"ROUGH TERRAIN · 4WD":"ALL-TERRAIN · 4WD";
+  terrainStatus.textContent=driving.surface==="MUD"?"MUD · LOW TRACTION":slope>18?"STEEP GRADE · 4WD":slope>8?"ROUGH TERRAIN · 4WD":"ALL-TERRAIN · 4WD";
   statusTimer=.2;
  }
  requestAnimationFrame(frame);
