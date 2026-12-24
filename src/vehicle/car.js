@@ -10,7 +10,7 @@ export function createCar(){
  const buildBody=(model="trailSUV")=>{
   bodyParts.traverse(object=>{if(object.isMesh){object.geometry?.dispose();if(object.material&&!([bodyMat,dark,glass].includes(object.material)))object.material.dispose();}});
   bodyParts.clear();
-  const add=(geo,mat,pos)=>{const mesh=new THREE.Mesh(geo,mat);mesh.position.set(...pos);mesh.castShadow=true;mesh.receiveShadow=true;bodyParts.add(mesh);return mesh;};
+  const add=(geo,mat,pos,rot)=>{const mesh=new THREE.Mesh(geo,mat);mesh.position.set(...pos);if(rot)mesh.rotation.set(...rot);mesh.castShadow=true;mesh.receiveShadow=true;bodyParts.add(mesh);return mesh;};
   if(model==="pickup"){
    add(new THREE.BoxGeometry(2.15,.72,3.25),bodyMat,[0,1.05,-.05]);
    add(new THREE.BoxGeometry(1.72,.82,1.72),glass,[0,1.78,.42]);
