@@ -26,6 +26,7 @@ import {createExplorationSystem} from "./systems/exploration.js";
 import {createCampingSystem} from "./systems/camping.js";
 import {createDiscoverySystem} from "./systems/discovery.js";
 import {createMinimap} from "./systems/minimap.js";
+import {createVehicleCondition} from "./systems/vehicleCondition.js";
 
 const canvas=document.querySelector("#game-canvas");
 const loading=document.querySelector("#loading-screen");
@@ -90,6 +91,9 @@ car.position.set(0,heightAt(0,0),0);
 scene.add(car);
 const controls=createControls();
 const driving=createDrivingState();
+const vehicleCondition=createVehicleCondition();
+let conditionState=vehicleCondition.update(0,0,"DRY",0,0);
+driving.vehicleCondition=conditionState.value/100;
 const audio=createAudio();
 const winch=createWinch(scene,heightAt);
 const winchButton=document.querySelector("#winch-button");
@@ -106,6 +110,9 @@ canvas.addEventListener("pointerup",stopInspectionDrag);canvas.addEventListener(
 const garagePanel=document.querySelector("#garage-panel");
 const garageFeedback=document.querySelector("#garage-feedback");
 const garageWallet=document.querySelector("#garage-wallet");
+const conditionReadout=document.querySelector("#condition-readout");
+const conditionFill=document.querySelector("#condition-fill");
+const serviceButton=document.querySelector("#service-repair");
 const hoodToggle=document.querySelector("#hood-toggle");
 let hoodOpen=false;
 const doorsToggle=document.querySelector("#doors-toggle");
@@ -132,6 +139,7 @@ car.userData.applyModification("engineStage",driving.engineStage);
 function setGarageOpen(open){garagePanel.hidden=!open;garageToggle.setAttribute("aria-expanded",String(open));}
 garageToggle?.addEventListener("click",()=>setGarageOpen(garagePanel.hidden));
 document.querySelector("#garage-close")?.addEventListener("click",()=>setGarageOpen(false));
+serviceButton?.addEventListener("click",()=>{const cost=conditionState.repairCost;if(cost===0){garageFeedback.textContent="Kendaraan sudah dalam kondisi prima.";return;}if(!exploration.spendCredits(cost)){garageFeedback.textContent="Kredit tidak cukup untuk servis. Dibutuhkan "+cost+" Field Credits.";return;}const result=vehicleCondition.repair();conditionState=vehicleCondition.update(0,driving.speed,driving.surface,driving.pitch,driving.roll);driving.vehicleCondition=1;garageFeedback.textContent=result.message+" · "+cost+" CREDITS";refreshGarageShop();});
 document.querySelectorAll("[data-shop-mod]").forEach(button=>button.addEventListener("click",()=>{
  const key=button.dataset.shopMod,value=button.dataset.value,id=key+":"+value,cost=Number(button.dataset.cost)||0;
  if(!ownedUpgrades[id]){
@@ -183,6 +191,8 @@ function frame(now){
  car.userData.updateDoors(dt);
  car.userData.updateDashboard(driving.speed,controls.forward?1:0,timeState.nightFactor);
  car.userData.updateEngine(dt,driving.speed/18,controls.forward?1:0);
+ conditionState=vehicleCondition.update(dt,driving.speed,driving.surface,driving.pitch,driving.roll);
+ driving.vehicleCondition=conditionState.value/100;
  const ground=stepVehicle(driving,controls,dt,heightAt,surfaceAt);
  car.userData.updateSteering(driving.steer,dt);
  winch.update(driving,{y:ground},dt);
@@ -224,6 +234,9 @@ function frame(now){
   if(campDistance&&campState.nearby)campDistance.textContent="CAMP SITE · READY TO REST";
   if(campRestButton)campRestButton.disabled=!campState.nearby;
   if(discoveryStatus)discoveryStatus.textContent="LANDMARKS "+discoveryState.total+" / "+discoveryState.available+(discoveryState.message?" · "+discoveryState.message:"");
+  if(conditionReadout)conditionReadout.textContent="VEHICLE "+conditionState.value+"%";
+  if(conditionFill)conditionFill.style.width=conditionState.value+"%";
+  if(serviceButton){serviceButton.disabled=conditionState.value>=100;serviceButton.textContent=conditionState.value>=100?"VEHICLE HEALTH · 100%":"SERVICE & REPAIR · "+conditionState.repairCost+" CREDITS";}
   minimap.update(driving.x,driving.z,driving.heading,expeditionState.current-1,expeditionState.finished);
   statusTimer=.2;
  }
