@@ -51,7 +51,7 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  const contactSpread=Math.max(...wheelContacts)-Math.min(...wheelContacts);
  state.wheelContacts={mud:mudWheels,rock:rockWheels};
  state.surface=mud?"MUD":rockContact?"ROCK":"DRY";
- const throttle=(input.forward?1:0)-(input.reverse?1:0);
+ const throttle=input.brake?0:(input.forward?1:0)-(input.reverse?1:0);
  const gravityAlongSlope=-slopeForward*9.81;
  const baseTraction=clamp(1-Math.abs(slopeForward)*.48,.42,1);
  const drivetrain=state.drivetrain||"4wd";
@@ -71,7 +71,7 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  const drag=state.speed*(Math.abs(state.speed)>.2?(mud?1.12:rockContact?.94:.72):2.2);
  state.speed+=(engineAcceleration+gravityAlongSlope-drag)*dt;
  const stageTopSpeed=[17,18.5,20.5,23][stage-1]*(.82+.18*engineHealthValue)*(lowRange?.48:1);
- state.speed=clamp(state.speed,mud?-4.1*(lowRange?1:1):-5.5,mud?stageTopSpeed*.74:stageTopSpeed);
+ state.speed=clamp(state.speed,mud?-4.1*(lowRange?1:1):-5.5,mud?stageTopSpeed*.74:stageTopSpeed);\n if(input.brake)state.speed=Math.sign(state.speed)*Math.max(0,Math.abs(state.speed)-22*dt);
  if(!throttle&&Math.abs(state.speed)<.16)state.speed=0;
  const steerTarget=(input.left?1:0)-(input.right?1:0);
  const speedFactor=clamp(Math.abs(state.speed)/5,0,1);
@@ -79,7 +79,7 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  const suspensionInstability=(1-suspensionHealth)*.12;
  const steeringResponse=5*(.72+.28*suspensionGrip);
  state.steer=lerp(state.steer,steerTarget,Math.min(1,dt*steeringResponse));
- state.tireSlip=clamp(Math.abs(state.steer)*speedFactor*(.16+(1-steeringGrip)*2.1)+(1-wheelTraction)*.2+contactSpread*.16+(mud&&speedFactor>.2?.12:0),0,1);
+ state.tireSlip=clamp((input.brake&&speedFactor>.12?.18:0)+Math.abs(state.steer)*speedFactor*(.16+(1-steeringGrip)*2.1)+(1-wheelTraction)*.2+contactSpread*.16+(mud&&speedFactor>.2?.12:0),0,1);
  state.heading+=state.steer*speedFactor*(state.speed>=0?1:-1)*dt*1.35*steeringGrip;
  state.heading+=Math.sin(state.heading*2.7+state.x*.11+state.z*.09)*suspensionInstability*speedFactor*dt;
  state.x+=Math.sin(state.heading)*state.speed*dt;
