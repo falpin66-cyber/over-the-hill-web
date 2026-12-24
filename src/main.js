@@ -264,7 +264,7 @@ function frame(now){
  car.rotation.set(driving.pitch,driving.heading, -driving.roll,"YXZ");
  car.userData.updateWheels(driving.speed,dt,heightAt,driving.x,driving.z,driving.heading,driving.steer,surfaceAt);
  bodyDynamics.update(dt,driving.speed,driving.steer,driving.surface);
- tireTracks.update(driving.x,driving.z,driving.heading,driving.speed);
+ tireTracks.update(driving.x,driving.z,driving.heading,driving.speed,driving.tireSlip);
  waterSplashes.update(dt,driving.x,driving.z,driving.heading,driving.speed);
  mudSpray.update(dt,driving.x,driving.z,driving.heading,driving.speed);
  car.userData.updateMudVisual(dt,driving.surface,driving.speed,weatherLabel);
