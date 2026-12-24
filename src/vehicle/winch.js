@@ -44,14 +44,14 @@ export function createWinch(scene,heightAt){
    );
   }
   cable.geometry.setFromPoints(points);
-  const dx=anchor.x-vehicle.x,dz=anchor.z-vehicle.z;
-  const distance=Math.hypot(dx,dz);
+  const pullDx=anchor.x-vehicle.x,pullDz=anchor.z-vehicle.z;
+  const distance=Math.hypot(pullDx,pullDz);
   if(distance<3.2){active=false;cable.visible=false;marker.visible=false;vehicle.speed=0;return false;}
   const pull=Math.min(distance-3.2,3.2*dt);
-  vehicle.x+=dx/distance*pull;
-  vehicle.z+=dz/distance*pull;
+  vehicle.x+=pullDx/distance*pull;
+  vehicle.z+=pullDz/distance*pull;
   vehicle.speed=Math.min(vehicle.speed,2.2);
-  vehicle.heading=THREE.MathUtils.damp(vehicle.heading,Math.atan2(dx,dz),2.2,dt);
+  vehicle.heading=THREE.MathUtils.damp(vehicle.heading,Math.atan2(pullDx,pullDz),2.2,dt);
   return true;
  }
  return {toggle,update,get active(){return active;}};
