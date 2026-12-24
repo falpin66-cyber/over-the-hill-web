@@ -254,7 +254,8 @@ export function createCar(){
   conditionWarningMaterial.emissiveIntensity=weakest<65?1.8:weakest<85?.48:.04;
   conditionWarningMaterial.color.setHex(weakest<65?0xff3525:0xffb52e);
   const tyreWear=THREE.MathUtils.clamp((100-tyres)/100,0,1);
-  for(const wheel of wheels){wheel.tread.scale.setScalar(1-tyreWear*.12);for(const lug of wheel.lugs)lug.scale.setScalar(1-tyreWear*.22);}
+  suspensionSag=(1-THREE.MathUtils.clamp(suspension/100,0,1))*.12;
+  for(const wheel of wheels){wheel.tread.scale.setScalar(1-tyreWear*.12);for(const lug of wheel.lugs)lug.scale.setScalar(1-tyreWear*.22);wheel.pivot.rotation.z=Math.sign(wheel.pivot.position.x)*(1-suspension/100)*.035;}
  };
  const wheelMetal=new THREE.MeshStandardMaterial({color:0x9a9b91,metalness:.7,roughness:.3});
  const blackRim=new THREE.MeshStandardMaterial({color:0x242a2a,metalness:.78,roughness:.28});
@@ -414,6 +415,7 @@ export function createCar(){
  bumper.position.set(0,.72,1.95);bodyRig.add(bumper);
  const suspension={stiffness:34,damping:8.5,maxCompression:.30,maxDroop:.20};
  let tirePressureMode="trail";
+ let suspensionSag=0;
  let tireBaseY=.55,liftHeight=0;
  root.userData.updateWheels=(speed,dt,heightAt,x,z,heading,steer=0,surfaceAt=heightAt)=>{
   const c=Math.cos(heading),s=Math.sin(heading);
@@ -427,16 +429,16 @@ export function createCar(){
    wheel.velocity+=acceleration*dt;
    peakImpact=Math.max(peakImpact,Math.max(0,wheel.velocity));
    wheel.compression=THREE.MathUtils.clamp(wheel.compression+wheel.velocity*dt,-suspension.maxCompression,suspension.maxDroop);
-   wheel.pivot.position.y=wheel.baseY+wheel.compression;
+   wheel.pivot.position.y=wheel.baseY+wheel.compression-suspensionSag;
    const travel=wheel.compression;
    const pressureFlex=tirePressureMode==="mud"?.105:tirePressureMode==="road"?.025:.065;
    const loadFlex=THREE.MathUtils.clamp(Math.max(0,-travel)*.34,0,.075);
    wheel.tire.scale.y=1+pressureFlex+loadFlex;
-   wheel.spring.position.y=.83+travel*.48;
+   wheel.spring.position.y=.83+travel*.48-suspensionSag*.35;
    wheel.spring.scale.y=1-travel*.75;
-   wheel.shockBody.position.y=.83+travel*.48;
+   wheel.shockBody.position.y=.83+travel*.48-suspensionSag*.35;
    wheel.shockBody.scale.y=1-travel*.72;
-   wheel.shockRod.position.y=.62+travel*.72;
+   wheel.shockRod.position.y=.62+travel*.72-suspensionSag*.35;
    if(wheel.front)wheel.pivot.rotation.y=steer*.38;
    wheel.mudflap.rotation.x=THREE.MathUtils.damp(wheel.mudflap.rotation.x,THREE.MathUtils.clamp(-speed*.018,-.32,.32),10,dt);
    wheel.phase+=speed*dt/.48;
