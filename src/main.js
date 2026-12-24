@@ -299,7 +299,7 @@ function frame(now){
  if(statusTimer<=0){
   status.textContent=`EXPLORER · ${Math.round(Math.abs(driving.speed)*3.6)} KM/H`;
   const slope=Math.abs(driving.pitch)*57.2958;
-  terrainStatus.textContent=(driving.drivetrain||"4wd").toUpperCase()+" · TYRE "+(driving.tirePressure||"trail").toUpperCase()+(driving.differentialLock&&driving.drivetrain!=="2wd"?" · DIFF LOCK":"")+(controls.hillDescent?" · HDC ON":"")+(winch.active?" · WINCH "+Math.round((driving.winchTension||0)*100)+"%":"")+(engineThermalState.warning?" · ENGINE HOT":"")+" · "+(driving.surface==="MUD"?"MUD · LOW TRACTION":driving.surface==="ROCK"?"ROCKY · SUSPENSION ACTIVE":slope>18?"STEEP GRADE":slope>8?"ROUGH TERRAIN":"ALL-TERRAIN");
+  terrainStatus.textContent=(driving.drivetrain||"4wd").toUpperCase()+" · TYRE "+(driving.tirePressure||"trail").toUpperCase()+" · SUSP "+(garageMods.suspensionMode||"trail").toUpperCase()+(driving.differentialLock&&driving.drivetrain!=="2wd"?" · DIFF LOCK":"")+(controls.hillDescent?" · HDC ON":"")+(winch.active?" · WINCH "+Math.round((driving.winchTension||0)*100)+"%":"")+(engineThermalState.warning?" · ENGINE HOT":"")+" · "+(driving.surface==="MUD"?"MUD · LOW TRACTION":driving.surface==="ROCK"?"ROCKY · SUSPENSION ACTIVE":slope>18?"STEEP GRADE":slope>8?"ROUGH TERRAIN":"ALL-TERRAIN");
   weatherStatus.textContent=weatherLabel;
   if(qualityStatus)qualityStatus.textContent=(graphicsQuality==="auto"?"AUTO":graphicsQuality.toUpperCase())+" · "+adaptivePixelRatio.toFixed(2)+"×";
   const timeStatus=document.querySelector("#time-status");
