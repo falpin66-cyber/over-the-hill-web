@@ -3,6 +3,7 @@ import "../css/style.css";
 import {createTerrain} from "./world/terrain.js";
 import {createSky} from "./world/sky.js";
 import {createWeatherSystem} from "./world/weather.js";
+import {createDayNightSystem} from "./world/dayNight.js";
 import {createEnvironment} from "./world/env.js";
 import {createCar} from "./vehicle/car.js";
 import {createBodyDynamics} from "./vehicle/bodyDynamics.js";
@@ -24,6 +25,7 @@ const terrainStatus=document.querySelector("#terrain-status");
 const weatherStatus=document.querySelector("#weather-status");
 const scene=new THREE.Scene();
 const skyLights=createSky(scene);
+const dayNight=createDayNightSystem(scene,skyLights);
 const {heightAt,material:terrainMaterial}=createTerrain(scene);
 const environmentMaterials=createEnvironment(scene,heightAt);
 const weather=createWeatherSystem(scene,skyLights,terrainMaterial,environmentMaterials.puddleMaterial);
@@ -69,7 +71,9 @@ addEventListener("resize",resize);
 function frame(now){
  const dt=Math.min((now-previous)/1000,.04);
  previous=now;
- const weatherLabel=weather.update(dt,driving.x,driving.z);
+ const timeState=dayNight.update(dt);
+ const weatherLabel=weather.update(dt,driving.x,driving.z,timeState);
+ car.userData.updateHeadlights(timeState.nightFactor);
  const ground=stepVehicle(driving,controls,dt,heightAt,surfaceAt);
  winch.update(driving,{y:ground},dt);
  car.position.set(driving.x,ground,driving.z);
@@ -88,6 +92,8 @@ function frame(now){
   const slope=Math.abs(driving.pitch)*57.2958;
   terrainStatus.textContent=driving.surface==="MUD"?"MUD · LOW TRACTION":driving.surface==="ROCK"?"ROCKY · SUSPENSION ACTIVE":slope>18?"STEEP GRADE · 4WD":slope>8?"ROUGH TERRAIN · 4WD":"ALL-TERRAIN · 4WD";
   weatherStatus.textContent=weatherLabel;
+  const timeStatus=document.querySelector("#time-status");
+  if(timeStatus)timeStatus.textContent=timeState.label;
   statusTimer=.2;
  }
  requestAnimationFrame(frame);
