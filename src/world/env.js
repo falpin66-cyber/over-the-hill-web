@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import {getRockField} from "./rockField.js";
 
 function random01(seed){
  let x=seed|0;
@@ -20,15 +21,13 @@ export function createEnvironment(scene,heightAt){
 
  const dummy=new THREE.Object3D();
  const rockMat=new THREE.MeshStandardMaterial({color:0x77766d,roughness:.96});
- const rocks=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),rockMat,320);
+ const rockField=getRockField();
+ const rocks=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),rockMat,rockField.length);
  let placed=0;
- for(let i=0;i<320;i++){
-  const a=i*2.399963,r=16+(i%29)*6.1,x=Math.cos(a)*r,z=Math.sin(a)*r;
-  if(Math.abs(x)<9&&Math.abs(z)<12)continue;
-  const scale=.35+(i%7)*.16;
-  dummy.position.set(x,heightAt(x,z)+scale*.45,z);
-  dummy.rotation.set((i%5)*.17,(i%11)*.31,(i%7)*.12);
-  dummy.scale.set(scale*(1.1+(i%3)*.2),scale*.65,scale*(.8+(i%4)*.16));
+ for(const rock of rockField){
+  dummy.position.set(rock.x,heightAt(rock.x,rock.z)+rock.scale*.45,rock.z);
+  dummy.rotation.set((placed%5)*.17,rock.yaw,(placed%7)*.12);
+  dummy.scale.set(rock.sx,rock.sy,rock.sz);
   dummy.updateMatrix();rocks.setMatrixAt(placed++,dummy.matrix);
  }
  rocks.count=placed;rocks.castShadow=true;rocks.receiveShadow=true;scene.add(rocks);
