@@ -9,12 +9,14 @@ export function createVehicleCondition(){
  }catch{}
  const average=()=> (parts.engine+parts.tyres+parts.suspension)/3;
  function persist(){try{localStorage.setItem(key,JSON.stringify(parts));}catch{}}
- function update(dt,speed,surface,pitch,roll,suspensionImpact=0,tireSlip=0){
+ function update(dt,speed,surface,pitch,roll,suspensionImpact=0,tireSlip=0,engineTemperature=78){
   const velocity=Math.abs(speed),grade=Math.max(Math.abs(pitch),Math.abs(roll));
   let engineWear=0,tireWear=0,suspensionWear=0;
   if(surface==="ROCK"&&velocity>5){tireWear=(velocity-5)*.0028;suspensionWear=(velocity-5)*.0018;engineWear=(velocity-5)*.00045;}
   else if(surface==="MUD"&&velocity>8){tireWear=(velocity-8)*.0009;engineWear=(velocity-8)*.00035;}
   if(grade>.34&&velocity>4)suspensionWear+=(grade-.34)*.008;
+  const heat=Math.max(0,Number(engineTemperature)-112);
+  if(heat>0)engineWear+=Math.min(33,heat)*.00075;
   const impact=Math.max(0,Math.min(1,Number(suspensionImpact)||0));
   if(impact>.35){const severity=impact-.35;suspensionWear+=severity*.0035;tireWear+=velocity>3?severity*.0012:0;}
   const slip=Math.max(0,Math.min(1,Number(tireSlip)||0));
