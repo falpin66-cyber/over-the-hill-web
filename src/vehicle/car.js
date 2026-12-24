@@ -67,9 +67,9 @@ export function createCar(){
   tread.rotation.y=Math.PI/2;pivot.add(tread);
   const brakeDisc=new THREE.Mesh(new THREE.CylinderGeometry(.255,.255,.035,24),wheelMetal);
   brakeDisc.rotation.z=Math.PI/2;pivot.add(brakeDisc);
-  const caliper=new THREE.Mesh(new THREE.BoxGeometry(.13,.22,.12),dark);
-  caliper.position.set(0,.17,.08);pivot.add(caliper);
   root.add(pivot);
+  const caliper=new THREE.Mesh(new THREE.BoxGeometry(.13,.22,.12),dark);
+  caliper.position.set(x*1.27,.55,z+.08);caliper.castShadow=true;root.add(caliper);
   const springPoints=[];
   const springTurns=7;
   for(let i=0;i<=springTurns*8;i++){
