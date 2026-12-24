@@ -26,8 +26,7 @@ export function createTireTracks(scene,heightAt){
  function addSegment(side,current){
   const last=previous[side];
   if(!last){previous[side]=current;return;}
-  if(written>=capacity)return;
-  const dx=current.x-last.x,dz=current.z-last.z;
+    const dx=current.x-last.x,dz=current.z-last.z;
   const length=Math.hypot(dx,dz);
   if(length<.22)return;
   previous[side]=current;
@@ -40,7 +39,8 @@ export function createTireTracks(scene,heightAt){
    [current.x+nx,current.z+nz],
    [current.x-nx,current.z-nz]
   ];
-  const offset=written*12;
+  const slot=written%capacity;
+  const offset=slot*12;
   for(let i=0;i<4;i++){
    const [x,z]=points[i];
    positions[offset+i*3]=x;
@@ -49,7 +49,7 @@ export function createTireTracks(scene,heightAt){
   }
   written++;
   geometry.attributes.position.needsUpdate=true;
-  geometry.setDrawRange(0,written*6);
+  geometry.setDrawRange(0,Math.min(written,capacity)*6);
   geometry.computeBoundingSphere();
  }
  return {
