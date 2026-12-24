@@ -116,6 +116,7 @@ function frame(now){
  car.userData.updateHeadlights(timeState.nightFactor);
  car.userData.updateHood(dt);
  car.userData.updateDoors(dt);
+ car.userData.updateDashboard(driving.speed,controls.forward?1:0,timeState.nightFactor);
  car.userData.updateEngine(dt,driving.speed/18,controls.forward?1:0);
  const ground=stepVehicle(driving,controls,dt,heightAt,surfaceAt);
  winch.update(driving,{y:ground},dt);
