@@ -24,6 +24,8 @@ export function createMudSpray(scene,heightAt){
  const mesh=new THREE.InstancedMesh(geometry,material,capacity);
  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  mesh.count=0;mesh.frustumCulled=false;scene.add(mesh);
+ const baseColor=material.color.clone();
+ const wetColor=new THREE.Color(0x28231d);
  const particles=Array.from({length:capacity},()=>({
   active:false,life:0,maxLife:0,x:0,y:0,z:0,
   vx:0,vy:0,vz:0,size:1
@@ -44,9 +46,9 @@ export function createMudSpray(scene,heightAt){
   }
   return false;
  }
- function emit(x,z,heading,speed,wheelIndex,slip=0){
+ function emit(x,z,heading,speed,wheelIndex,slip=0,wetness=0){
   const intensity=Math.max(0,Math.min(1,slip));
-  const count=2+Math.min(3,Math.floor(Math.abs(speed)*.13))+Math.round(intensity*3);
+  const count=2+Math.min(3,Math.floor(Math.abs(speed)*.13))+Math.round(intensity*3)+Math.round(wetness*2);
   for(let n=0;n<count;n++){
    const p=particles[cursor];cursor=(cursor+1)%capacity;
    const seed=cursor*41+wheelIndex*811+n*17;
@@ -57,11 +59,13 @@ export function createMudSpray(scene,heightAt){
    p.x=x;p.y=heightAt(x,z)+.12;p.z=z;
    p.vx=Math.cos(angle)*spread+Math.sin(heading)*speed*.1*backward;
    p.vz=Math.sin(angle)*spread-Math.cos(heading)*speed*.1*backward;
-   p.vy=.8+random01(seed+19)*1.55+Math.min(Math.abs(speed)*.025,.45)+intensity*.85;
+   p.vy=.8+random01(seed+19)*1.55+Math.min(Math.abs(speed)*.025,.45)+intensity*.85+wetness*.28;
    p.size=.45+random01(seed+23)*.75+intensity*.2;
   }
  }
- function update(dt,x,z,heading,speed,tireSlip=0){
+ function update(dt,x,z,heading,speed,tireSlip=0,wetness=0){
+  const rain=Math.max(0,Math.min(1,Number(wetness)||0));
+  material.color.copy(baseColor).lerp(wetColor,rain*.55);
   const slip=Math.max(0,Math.min(1,Number(tireSlip)||0));
   const c=Math.cos(heading),s=Math.sin(heading);
   const wheelPoints=[[-1.08,-1.25],[1.08,-1.25],[-1.08,1.25],[1.08,1.25]];
@@ -70,8 +74,8 @@ export function createMudSpray(scene,heightAt){
     const [lx,lz]=wheelPoints[i];
     const wx=x+lx*c+lz*s,wz=z-lx*s+lz*c;
     if(inMud(wx,wz)){
-     accumulators[i]+=dt*(3+Math.min(Math.abs(speed)*.12,3.5)+slip*2);
-     if(accumulators[i]>=1){accumulators[i]-=1;emit(wx,wz,heading,speed,i,slip);}
+     accumulators[i]+=dt*(3+Math.min(Math.abs(speed)*.12,3.5)+slip*2+rain*.8);
+     if(accumulators[i]>=1){accumulators[i]-=1;emit(wx,wz,heading,speed,i,slip,rain);}
     }else accumulators[i]=0;
    }
   }else accumulators.fill(0);
