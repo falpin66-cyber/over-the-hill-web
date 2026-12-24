@@ -16,6 +16,10 @@ export function createCar(){
  const blackRim=new THREE.MeshStandardMaterial({color:0x242a2a,metalness:.78,roughness:.28});
  const bronzeRim=new THREE.MeshStandardMaterial({color:0x95623c,metalness:.72,roughness:.3});
  const wheels=[];
+ const accessoryGroup=new THREE.Group();root.add(accessoryGroup);
+ const accessoryDark=new THREE.MeshStandardMaterial({color:0x202522,metalness:.62,roughness:.48});
+ const accessoryMetal=new THREE.MeshStandardMaterial({color:0x778078,metalness:.78,roughness:.32});
+ const paintColors={sand:0x9d4f32,forest:0x52694d,graphite:0x41494b,white:0xd9d8cb,blue:0x355d78};
  for(const x of [-1,1])for(const z of [-1.25,1.25]){
   const pivot=new THREE.Group();pivot.position.set(x*1.08,.55,z);
   const tire=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.32,24),dark);
@@ -86,6 +90,36 @@ export function createCar(){
    bodyRig.position.y=liftHeight;
   }
   if(key==="engine")root.userData.dieselEnabled=value==="diesel";
+  if(key==="paint")bodyMat.color.setHex(paintColors[value]??paintColors.sand);
+  if(["snorkel","roofRack","steelBumper","bodyKit","auxLights"].includes(key)){
+   const old=accessoryGroup.getObjectByName(key);if(old){accessoryGroup.remove(old);old.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
+   if(value==="on"){
+    const group=new THREE.Group();group.name=key;accessoryGroup.add(group);
+    const add=(geo,mat,pos,rot)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(rot)m.rotation.set(...rot);m.castShadow=true;group.add(m);return m;};
+    if(key==="snorkel"){
+     add(new THREE.CylinderGeometry(.055,.065,.95,10),accessoryDark,[-.82,1.93,.62]);
+     add(new THREE.CylinderGeometry(.075,.075,.16,10),accessoryDark,[-.82,2.42,.62]);
+     add(new THREE.BoxGeometry(.12,.12,.18),accessoryMetal,[-.82,1.55,.62]);
+    }
+    if(key==="roofRack"){
+     for(const x of [-.78,.78]){add(new THREE.BoxGeometry(.07,.12,2.05),accessoryDark,[x,2.25,-.18]);}
+     for(const z of [-1.12,-.72,-.32,.08,.48,.88])add(new THREE.BoxGeometry(1.65,.07,.07),accessoryMetal,[0,2.25,z]);
+    }
+    if(key==="steelBumper"){
+     add(new THREE.BoxGeometry(2.42,.24,.28),accessoryDark,[0,.72,2.02]);
+     for(const x of [-1.02,1.02])add(new THREE.BoxGeometry(.22,.38,.28),accessoryMetal,[x,.83,2.0]);
+    }
+    if(key==="bodyKit"){
+     for(const x of [-1,1]){add(new THREE.BoxGeometry(.16,.18,2.55),accessoryDark,[x*1.08,.72,0]);add(new THREE.BoxGeometry(.12,.28,.7),accessoryDark,[x*1.08,1.02,1.05]);}
+     add(new THREE.BoxGeometry(2.2,.12,.24),accessoryDark,[0,.68,-1.92]);
+    }
+    if(key==="auxLights")for(const x of [-.72,0,.72]){
+     const lampMat=new THREE.MeshStandardMaterial({color:0xf5edcf,emissive:0xffe6a3,emissiveIntensity:1.4,roughness:.25});
+     add(new THREE.CylinderGeometry(.13,.13,.12,16),accessoryDark,[x,1.02,2.12],[Math.PI/2,0,0]);
+     add(new THREE.SphereGeometry(.095,12,8),lampMat,[x,1.02,2.19]);
+    }
+   }
+  }
   if(key==="engineStage")root.userData.engineStage=THREE.MathUtils.clamp(Number(value)||1,1,4);
   root.userData.modifications={...(root.userData.modifications??{}),[key]:value};
  };
