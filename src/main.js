@@ -17,7 +17,7 @@ const terrainStatus=document.querySelector("#terrain-status");
 const scene=new THREE.Scene();
 createSky(scene);
 const {heightAt}=createTerrain(scene);
-createEnvironment(scene);
+createEnvironment(scene,heightAt);
 
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500);
 camera.position.set(0,7,-11);
