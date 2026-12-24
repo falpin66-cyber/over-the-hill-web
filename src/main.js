@@ -85,7 +85,7 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:innerWidth>700,powerPre
 let adaptivePixelRatio=Math.min(devicePixelRatio,innerWidth<700?1.25:1.65);
 let graphicsQuality="auto";
 const graphicsToggle=document.querySelector("#graphics-toggle"),graphicsPanel=document.querySelector("#graphics-panel"),graphicsDescription=document.querySelector("#graphics-description");
-const graphicsProfiles={low:{ratio:.78,shadows:false,detail:.62,label:"LOW · PERFORMANCE",description:"Lowest render resolution, simplified distant foliage and shadows disabled."},medium:{ratio:1,shadows:true,detail:.82,label:"MEDIUM · BALANCED",description:"Balanced resolution, normal shadows and reduced distant foliage detail."},high:{ratio:1.35,shadows:true,detail:1,label:"HIGH · QUALITY",description:"Higher render resolution, full foliage distance and dynamic shadows."},ultra:{ratio:1.75,shadows:true,detail:1.18,label:"ULTRA · MAXIMUM",description:"Maximum supported render resolution, full foliage distance and shadows. Performance depends on your device."}};
+const graphicsProfiles={low:{ratio:.78,shadows:false,shadowSize:512,detail:.62,label:"LOW · PERFORMANCE",description:"Lowest render resolution, simplified distant foliage and shadows disabled."},medium:{ratio:1,shadows:true,shadowSize:1024,detail:.82,label:"MEDIUM · BALANCED",description:"Balanced resolution, normal shadows and reduced distant foliage detail."},high:{ratio:1.35,shadows:true,shadowSize:2048,detail:1,label:"HIGH · QUALITY",description:"Higher render resolution, full foliage distance and dynamic shadows."},ultra:{ratio:1.75,shadows:true,shadowSize:3072,detail:1.18,label:"ULTRA · MAXIMUM",description:"Maximum supported render resolution, full foliage distance and shadows. Performance depends on your device."}};
 renderer.setPixelRatio(adaptivePixelRatio);
 renderer.setSize(innerWidth,innerHeight);
 let frameTimeAverage=16.7,qualityTimer=0;
@@ -202,12 +202,14 @@ function setGraphicsQuality(mode){
  if(graphicsQuality==="auto"){
   adaptivePixelRatio=Math.min(devicePixelRatio,innerWidth<700?1.25:1.65);
   renderer.shadowMap.enabled=true;
+  skyLights.sun.shadow.mapSize.set(2048,2048);skyLights.sun.shadow.needsUpdate=true;
   vegetation.setQuality(1);
   if(graphicsDescription)graphicsDescription.textContent="Automatically balances image quality and performance.";
  }else{
   const profile=graphicsProfiles[graphicsQuality];
   adaptivePixelRatio=Math.min(devicePixelRatio,profile.ratio*(innerWidth<700?.88:1));
   renderer.shadowMap.enabled=profile.shadows;
+  skyLights.sun.shadow.mapSize.set(profile.shadowSize,profile.shadowSize);skyLights.sun.shadow.needsUpdate=true;
   vegetation.setQuality(profile.detail);
   if(graphicsDescription)graphicsDescription.textContent=profile.description;
  }
