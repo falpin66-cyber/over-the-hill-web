@@ -61,6 +61,8 @@ car.position.set(0,heightAt(0,0),0);
 scene.add(car);
 const controls=createControls();
 const driving=createDrivingState();
+driving.engineStage=Number(garageMods.engineStage)||1;
+car.userData.applyModification("engineStage",driving.engineStage);
 const audio=createAudio();
 const winch=createWinch(scene,heightAt);
 const winchButton=document.querySelector("#winch-button");
@@ -75,6 +77,7 @@ document.querySelector("#garage-close")?.addEventListener("click",()=>setGarageO
 document.querySelectorAll("[data-mod]").forEach(button=>button.addEventListener("click",()=>{
  const key=button.dataset.mod,value=button.dataset.value;
  car.userData.applyModification(key,value);garageMods[key]=value;
+ if(key==="engineStage")driving.engineStage=Number(value);
  localStorage.setItem("oth-garage-mods",JSON.stringify(garageMods));
  document.querySelectorAll(`[data-mod="${key}"]`).forEach(item=>item.classList.toggle("active",item===button));
  garageFeedback.textContent=`Applied: ${key.toUpperCase()} · ${value.toUpperCase()}. Modifikasi tersimpan di perangkat ini.`;
