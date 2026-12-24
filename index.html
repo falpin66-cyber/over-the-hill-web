@@ -65,6 +65,18 @@
         </div>
       </section>
     </main>
-    <script type="module" src="./src/main.js"></script>
+    <script type="module">
+      const loadingScreen = document.querySelector("#loading-screen");
+      function showStartupError(error) {
+        const message = error?.stack || error?.message || String(error);
+        loadingScreen?.classList.remove("hidden");
+        if (loadingScreen) {
+          loadingScreen.innerHTML = '<div style="max-width:min(90vw,680px);padding:24px;background:#241b18;border:1px solid #d58c64;border-radius:10px;color:#fff;font:14px/1.5 monospace;text-align:left"><strong style="color:#ffbd91">GAME STARTUP ERROR</strong><p style="white-space:pre-wrap;overflow-wrap:anywhere">' + message.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) + '</p><p>Refresh the page after reporting this message.</p></div>';
+        }
+      }
+      window.addEventListener("error", event => showStartupError(event.error || event.message));
+      window.addEventListener("unhandledrejection", event => showStartupError(event.reason));
+      import("./src/main.js").catch(showStartupError);
+    </script>
   </body>
 </html>
