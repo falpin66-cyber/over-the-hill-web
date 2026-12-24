@@ -11,6 +11,7 @@ export function createCar(){
  const bodyParts=new THREE.Group();bodyRig.add(bodyParts);
  let hoodPivot=null,hoodOpen=false,doorsOpen=false,dashboardNeedles=[],steeringWheel=null,gaugeFaceMaterial=null,gaugeMarkMaterial=null;
  let rearBrakeMaterial=null,rearReverseMaterial=null;
+ let conditionWarningMaterial=null,conditionWarningLight=null;
  const buildBody=(model="trailSUV")=>{
   bodyParts.traverse(object=>{if(object.isMesh){object.geometry?.dispose();if(object.material&&!([bodyMat,dark,glass].includes(object.material)))object.material.dispose();}});
   bodyParts.clear();
@@ -40,6 +41,9 @@ export function createCar(){
   const interiorMat=new THREE.MeshStandardMaterial({color:0x171b1a,roughness:.92});
   const seatMat=new THREE.MeshStandardMaterial({color:0x343936,roughness:.88});
   const rubberMat=new THREE.MeshStandardMaterial({color:0x101514,roughness:.96});
+  conditionWarningMaterial=new THREE.MeshStandardMaterial({color:0x8e1b12,emissive:0x4a0804,emissiveIntensity:.04,roughness:.3});
+  conditionWarningLight=new THREE.Mesh(new THREE.SphereGeometry(.035,12,8),conditionWarningMaterial);
+  conditionWarningLight.position.set(.36,1.57,.55);bodyParts.add(conditionWarningLight);
   const hoodMat=bodyMat;
   hoodPivot=new THREE.Group();hoodPivot.position.set(0,1.49,.72);bodyParts.add(hoodPivot);
   const hoodPanel=new THREE.Mesh(new THREE.BoxGeometry(1.72,.12,1.12),hoodMat);
@@ -241,6 +245,14 @@ export function createCar(){
  };
  root.userData.updateSteering=(steer,dt)=>{
   if(steeringWheel)steeringWheel.rotation.x=THREE.MathUtils.damp(steeringWheel.rotation.x,steer*.72,8,dt);
+ };
+ root.userData.updateConditionVisual=(engine=100,tyres=100,suspension=100)=>{
+  const weakest=Math.min(engine,tyres,suspension);
+  const wear=THREE.MathUtils.clamp((100-weakest)/100,0,1);
+  bodyMat.roughness=THREE.MathUtils.lerp(.46,.68,wear);
+  bodyMat.clearcoat=THREE.MathUtils.lerp(.58,.24,wear);
+  conditionWarningMaterial.emissiveIntensity=weakest<65?1.8:weakest<85?.48:.04;
+  conditionWarningMaterial.color.setHex(weakest<65?0xff3525:0xffb52e);
  };
  const wheelMetal=new THREE.MeshStandardMaterial({color:0x9a9b91,metalness:.7,roughness:.3});
  const blackRim=new THREE.MeshStandardMaterial({color:0x242a2a,metalness:.78,roughness:.28});
