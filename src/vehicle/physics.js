@@ -21,7 +21,7 @@ export function createDrivingState(){
  return {speed:0,steer:0,heading:0,x:0,z:0,pitch:0,roll:0,ground:0,surface:"DRY"};
 }
 
-export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
+export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt,weatherIntensity=0){
  const directionX=Math.sin(state.heading);
  const directionZ=Math.cos(state.heading);
  const sample=1.8;
@@ -65,7 +65,10 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  const conditionGrip=(.72+clamp(Number(state.vehicleCondition??1),0,1)*.28)*tireGrip*suspensionGrip;
  const pressureMode=state.tirePressure||"trail";
  const pressureGrip=pressureMode==="mud"?(mud?1.16:rockContact?1.02:.94):pressureMode==="road"?(mud?.84:rockContact?.94:1.045):1;
- const traction=baseTraction*wheelTraction*driveGrip*conditionGrip*pressureGrip;
+ const wetness=clamp(Number(weatherIntensity)||0,0,1);
+ const wetGrip=1-wetness*(mud?.16:rockContact?.24:.12);
+ const traction=baseTraction*wheelTraction*driveGrip*conditionGrip*pressureGrip*wetGrip;
+ state.wetRoadGrip=wetGrip;
  const stage=Math.max(1,Math.min(4,Number(state.engineStage)||1));
  const stagePower=[1,1.12,1.27,1.43][stage-1];
  const lowRange=drivetrain==="4lo";
@@ -87,7 +90,7 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  if(!throttle&&Math.abs(state.speed)<.16)state.speed=0;
  const steerTarget=(input.left?1:0)-(input.right?1:0);
  const speedFactor=clamp(Math.abs(state.speed)/5,0,1);
- const steeringGrip=clamp(wheelTraction+.12, .68, 1)*(.62+.38*tireGrip)*(.74+.26*suspensionGrip)*(diffLock?.84:1);
+ const steeringGrip=clamp(wheelTraction+.12, .68, 1)*(.62+.38*tireGrip)*(.74+.26*suspensionGrip)*(diffLock?.84:1)*(1-wetness*(mud?.1:rockContact?.16:.08));
  const suspensionInstability=(1-suspensionHealth)*.12;
  const steeringResponse=5*(.72+.28*suspensionGrip);
  state.steer=lerp(state.steer,steerTarget,Math.min(1,dt*steeringResponse));
