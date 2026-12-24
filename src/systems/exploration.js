@@ -9,9 +9,10 @@ const ROUTE=[
 
 export function createExplorationSystem(scene,heightAt){
  const storageKey="oth-expedition-progress";
- let saved={credits:0,completed:0};
- try{saved={...saved,...JSON.parse(localStorage.getItem(storageKey)||"{}")};}catch{}
- let index=0,finished=false,toastTimer=0,message="Reach the first beacon to begin.";
+ let saved={credits:0,completed:0,routeIndex:0,finished:false};
+ try{const stored=JSON.parse(localStorage.getItem(storageKey)||"{}");if(stored&&typeof stored==="object")saved={...saved,...stored};}catch{}
+ saved.credits=Math.max(0,Math.floor(Number(saved.credits)||0));saved.completed=Math.max(0,Math.floor(Number(saved.completed)||0));
+ let index=Math.min(ROUTE.length,Math.max(0,Math.floor(Number(saved.routeIndex)||0))),finished=Boolean(saved.finished)||index>=ROUTE.length,toastTimer=0,message=finished?"Expedition complete. Start a new route when ready.":"Resume your expedition and follow the next beacon.";
  const markers=[];
  const ringMat=new THREE.MeshStandardMaterial({color:0xe9b86a,emissive:0xb96c2d,emissiveIntensity:1.35,metalness:.25,roughness:.35});
  const beamMat=new THREE.MeshBasicMaterial({color:0xf0bd73,transparent:true,opacity:.18,depthWrite:false});
