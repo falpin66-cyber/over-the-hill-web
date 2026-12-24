@@ -4,7 +4,9 @@ export function createWinch(scene,heightAt){
  const material=new THREE.LineBasicMaterial({color:0xe4c58a,transparent:true,opacity:.95});
  const slackColor=new THREE.Color(0xe4c58a),tensionColor=new THREE.Color(0xff6547);
  const points=Array.from({length:17},()=>new THREE.Vector3());
- const geometry=new THREE.BufferGeometry().setFromPoints(points);
+ const cablePositions=new Float32Array(points.length*3);
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute("position",new THREE.BufferAttribute(cablePositions,3));
  const cable=new THREE.Line(geometry,material);
  cable.visible=false;scene.add(cable);
  const marker=new THREE.Mesh(
@@ -26,12 +28,14 @@ export function createWinch(scene,heightAt){
   return true;
  }
  function update(vehicle,carPosition,dt){
-  if(!active)return false;
+  if(!active){vehicle.winchTension=0;vehicle.winchDistance=0;return false;}
   const heading=vehicle.heading;
   cableStart.set(vehicle.x+Math.sin(heading)*1.05,carPosition.y+1.12,vehicle.z+Math.cos(heading)*1.05);
   const dx=anchor.x-cableStart.x,dz=anchor.z-cableStart.z;
   const horizontal=Math.hypot(dx,dz);
   const tension=THREE.MathUtils.clamp((horizontal-5)/13,0,1);
+  vehicle.winchTension=tension;
+  vehicle.winchDistance=horizontal;
   material.color.copy(slackColor).lerp(tensionColor,tension);
   const sag=Math.min(1.8,horizontal*.075)*(1-tension*.78);
   curveMid.set((cableStart.x+anchor.x)*.5,(cableStart.y+anchor.y)*.5-sag,(cableStart.z+anchor.z)*.5);
@@ -43,10 +47,13 @@ export function createWinch(scene,heightAt){
     u*u*cableStart.z+2*u*t*curveMid.z+t*t*anchor.z
    );
   }
-  cable.geometry.setFromPoints(points);
+  const positionAttribute=cable.geometry.getAttribute("position");
+  for(let i=0;i<points.length;i++)positionAttribute.setXYZ(i,points[i].x,points[i].y,points[i].z);
+  positionAttribute.needsUpdate=true;
+  cable.geometry.computeBoundingSphere();
   const pullDx=anchor.x-vehicle.x,pullDz=anchor.z-vehicle.z;
   const distance=Math.hypot(pullDx,pullDz);
-  if(distance<3.2){active=false;cable.visible=false;marker.visible=false;vehicle.speed=0;return false;}
+  if(distance<3.2){active=false;cable.visible=false;marker.visible=false;vehicle.speed=0;vehicle.winchTension=0;vehicle.winchDistance=0;return false;}
   const pull=Math.min(distance-3.2,3.2*dt);
   vehicle.x+=pullDx/distance*pull;
   vehicle.z+=pullDz/distance*pull;
