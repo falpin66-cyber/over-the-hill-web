@@ -4,6 +4,7 @@ import {createTerrain} from "./world/terrain.js";
 import {createSky} from "./world/sky.js";
 import {createEnvironment} from "./world/env.js";
 import {createCar} from "./vehicle/car.js";
+import {createBodyDynamics} from "./vehicle/bodyDynamics.js";
 import {createDrivingState,stepVehicle} from "./vehicle/physics.js";
 import {updateCamera} from "./systems/camera.js";
 import {createControls} from "./ui/controls.js";
@@ -39,6 +40,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.1;
 
 const car=createCar();
+const bodyDynamics=createBodyDynamics(car);
 car.position.set(0,heightAt(0,0),0);
 scene.add(car);
 const controls=createControls();
@@ -69,11 +71,12 @@ function frame(now){
  car.position.set(driving.x,ground,driving.z);
  car.rotation.set(driving.pitch,driving.heading, -driving.roll,"YXZ");
  car.userData.updateWheels(driving.speed,dt,heightAt,driving.x,driving.z,driving.heading,driving.steer,surfaceAt);
+ bodyDynamics.update(dt,driving.speed,driving.steer,driving.surface);
  tireTracks.update(driving.x,driving.z,driving.heading,driving.speed);
  waterSplashes.update(dt,driving.x,driving.z,driving.heading,driving.speed);
  mudSpray.update(dt,driving.x,driving.z,driving.heading,driving.speed);
  mudDeformation.update(dt,driving.x,driving.z,driving.heading,driving.speed);
- updateCamera(camera,car,dt);
+ updateCamera(camera,car,dt,driving);
  renderer.render(scene,camera);
  statusTimer-=dt;
  if(statusTimer<=0){
