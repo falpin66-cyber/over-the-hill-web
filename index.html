@@ -14,7 +14,17 @@
       <section id="hud" class="hud" aria-live="polite">
         <div class="hud-brand">OVER THE HILL <span>FIELD TEST</span></div>
         <div class="hud-help">WASD / ARROWS · DRIVE</div>
-        <div class="hud-status" id="vehicle-status">EXPLORER · READY</div>
+        <div class="hud-readout"><span id="vehicle-status">EXPLORER · READY</span><span id="terrain-status">ALL-TERRAIN · 4WD</span></div>
+      </section>
+      <section class="touch-controls" aria-label="Driving controls">
+        <div class="steering-controls">
+          <button class="drive-button steer-button" data-control="left" aria-label="Steer left">◀</button>
+          <button class="drive-button steer-button" data-control="right" aria-label="Steer right">▶</button>
+        </div>
+        <div class="pedal-controls">
+          <button class="drive-button reverse-button" data-control="reverse" aria-label="Reverse">REV</button>
+          <button class="drive-button throttle-button" data-control="forward" aria-label="Accelerate">GO</button>
+        </div>
       </section>
     </main>
     <script type="module" src="/src/main.js"></script>
