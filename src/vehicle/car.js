@@ -147,6 +147,49 @@ export function createCar(){
   shockRod.position.set(x*.78,.62,z);root.add(shockRod);
   wheels.push({pivot,tire,hub,tread,spring,shockBody,shockRod,beadRings,rimBolts,baseY:.55,phase:0,velocity:0,compression:0,front:z>0,lugs:[]});
  }
+ // Visible 4x4 underbody: axles, differentials, prop shaft and protective plates.
+ const underbody=new THREE.Group();root.add(underbody);
+ const axleMat=new THREE.MeshStandardMaterial({color:0x343b39,metalness:.68,roughness:.48});
+ const caseMat=new THREE.MeshStandardMaterial({color:0x59615b,metalness:.72,roughness:.38});
+ const skidMat=new THREE.MeshStandardMaterial({color:0x707a73,metalness:.78,roughness:.42});
+ const jointMat=new THREE.MeshStandardMaterial({color:0x252c2a,metalness:.62,roughness:.5});
+ const underbodyParts={axles:[],diffs:[],shafts:[],joints:[],links:[]};
+ const addUnder=(geo,mat,pos,rot)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(rot)m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;underbody.add(m);return m;};
+ addUnder(new THREE.BoxGeometry(1.42,.075,1.55),skidMat,[0,.615,.72],[.035,0,0]);
+ addUnder(new THREE.BoxGeometry(1.18,.065,1.18),skidMat,[0,.605,-.72],[-.025,0,0]);
+ for(const z of [-1.25,1.25]){
+  const axle=addUnder(new THREE.CylinderGeometry(.075,.075,2.08,12),axleMat,[0,.51,z],[0,0,Math.PI/2]);
+  const diff=addUnder(new THREE.SphereGeometry(.205,16,12),caseMat,[0,.49,z]);
+  diff.scale.set(1,.82,1.05);
+  underbodyParts.axles.push(axle);underbodyParts.diffs.push(diff);
+  underbodyParts.joints.push(addUnder(new THREE.SphereGeometry(.09,10,8),jointMat,[0,.51,z]));
+  for(const side of [-1,1]){
+   const link=addUnder(new THREE.CylinderGeometry(.035,.035,1,8),axleMat,[side*.67,.55,z-.2]);
+   underbodyParts.links.push({mesh:link,side,z,front:z>0});
+  }
+ }
+ const propShaft=addUnder(new THREE.CylinderGeometry(.047,.047,2.05,10),axleMat,[0,.49,0],[Math.PI/2,0,0]);
+ underbodyParts.shafts.push(propShaft);
+ for(const z of [-.94,.94])underbodyParts.shafts.push(addUnder(new THREE.CylinderGeometry(.078,.078,.14,10),caseMat,[0,.49,z],[Math.PI/2,0,0]));
+ for(const z of [-.92,.92])addUnder(new THREE.BoxGeometry(1.62,.09,.12),jointMat,[0,.68,z]);
+ const updateUnderbody=()=>{
+  const average=wheels.reduce((sum,w)=>sum+w.compression,0)/Math.max(1,wheels.length);
+  const yShift=average*.32;
+  for(const part of [...underbodyParts.axles,...underbodyParts.diffs,...underbodyParts.joints]){
+   if(part.userData.baseY===undefined)part.userData.baseY=part.position.y;
+   part.position.y=part.userData.baseY+yShift;
+  }
+  for(const item of underbodyParts.links){
+   const start=new THREE.Vector3(item.side*.58,.68+yShift,item.z+(item.front?-.24:.24));
+   const end=new THREE.Vector3(item.side*.83,.51+yShift,item.z);
+   const delta=end.clone().sub(start);item.mesh.position.copy(start).add(end).multiplyScalar(.5);
+   item.mesh.scale.y=delta.length();item.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+  }
+  propShaft.position.y=.49+yShift;
+  for(const shaft of underbodyParts.shafts.slice(1))shaft.position.y=.49+yShift;
+ };
+ root.userData.updateUnderbody=updateUnderbody;
+ updateUnderbody();
  const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.25,.2,.2),dark);
  bumper.position.set(0,.72,1.95);bodyRig.add(bumper);
  const suspension={stiffness:34,damping:8.5,maxCompression:.30,maxDroop:.20};
@@ -172,6 +215,7 @@ export function createCar(){
    wheel.phase+=speed*dt/.48;
    for(const part of wheel.pivot.children)part.rotation.x=wheel.phase+(part.userData.rotationOffsetX??0);
   }
+  updateUnderbody();
  };
  root.userData.applyModification=(key,value)=>{
   if(key==="tire"){
