@@ -1,5 +1,5 @@
 export function createControls(){
- const state={forward:false,reverse:false,left:false,right:false,brake:false};
+ const state={forward:false,reverse:false,left:false,right:false,brake:false,hillDescent:false};
  const keyMap={KeyW:"forward",ArrowUp:"forward",KeyS:"reverse",ArrowDown:"reverse",KeyA:"left",ArrowLeft:"left",KeyD:"right",ArrowRight:"right",Space:"brake"};
  const keyDown=e=>{const action=keyMap[e.code];if(action){state[action]=true;e.preventDefault();}};
  const keyUp=e=>{const action=keyMap[e.code];if(action)state[action]=false;};
