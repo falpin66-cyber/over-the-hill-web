@@ -210,6 +210,7 @@ function frame(now){
  car.userData.updateEngine(dt,driving.speed/18,controls.forward?1:0);
  conditionState=vehicleCondition.update(dt,driving.speed,driving.surface,driving.pitch,driving.roll);
  driving.vehicleCondition=conditionState.value/100;
+ driving.engineHealth=conditionState.engine/100;driving.tireHealth=conditionState.tyres/100;driving.suspensionHealth=conditionState.suspension/100;
  const ground=stepVehicle(driving,controls,dt,heightAt,surfaceAt);
  car.userData.updateSteering(driving.steer,dt);
  winch.update(driving,{y:ground},dt);
