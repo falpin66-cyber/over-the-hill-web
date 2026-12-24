@@ -27,7 +27,7 @@ function makeTrailTexture(){
  const texture=new THREE.CanvasTexture(canvas);
  texture.colorSpace=THREE.SRGBColorSpace;
  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
- texture.repeat.set(1,24);
+ texture.repeat.set(1,1);
  texture.anisotropy=8;
  return texture;
 }
