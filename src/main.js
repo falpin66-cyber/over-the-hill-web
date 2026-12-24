@@ -70,6 +70,7 @@ const garageFeedback=document.querySelector("#garage-feedback");
 let garageMods={};
 try{garageMods=JSON.parse(localStorage.getItem("oth-garage-mods")||"{}")||{};}catch{garageMods={};}
 driving.engineStage=Number(garageMods.engineStage)||1;
+driving.drivetrain=garageMods.drivetrain||"4wd";
 for(const [key,value] of Object.entries(garageMods))car.userData.applyModification(key,value);
 car.userData.applyModification("engineStage",driving.engineStage);
 function setGarageOpen(open){garagePanel.hidden=!open;garageToggle.setAttribute("aria-expanded",String(open));}
@@ -79,6 +80,7 @@ document.querySelectorAll("[data-mod]").forEach(button=>button.addEventListener(
  const key=button.dataset.mod,value=button.dataset.value;
  car.userData.applyModification(key,value);garageMods[key]=value;
  if(key==="engineStage")driving.engineStage=Number(value);
+ if(key==="drivetrain")driving.drivetrain=value;
  localStorage.setItem("oth-garage-mods",JSON.stringify(garageMods));
  document.querySelectorAll(`[data-mod="${key}"]`).forEach(item=>item.classList.toggle("active",item===button));
  garageFeedback.textContent=`Applied: ${key.toUpperCase()} · ${value.toUpperCase()}. Modifikasi tersimpan di perangkat ini.`;
@@ -124,7 +126,7 @@ function frame(now){
  if(statusTimer<=0){
   status.textContent=`EXPLORER · ${Math.round(Math.abs(driving.speed)*3.6)} KM/H`;
   const slope=Math.abs(driving.pitch)*57.2958;
-  terrainStatus.textContent=driving.surface==="MUD"?"MUD · LOW TRACTION":driving.surface==="ROCK"?"ROCKY · SUSPENSION ACTIVE":slope>18?"STEEP GRADE · 4WD":slope>8?"ROUGH TERRAIN · 4WD":"ALL-TERRAIN · 4WD";
+  terrainStatus.textContent=(driving.drivetrain||"4wd").toUpperCase()+" · "+(driving.surface==="MUD"?"MUD · LOW TRACTION":driving.surface==="ROCK"?"ROCKY · SUSPENSION ACTIVE":slope>18?"STEEP GRADE · 4WD":slope>8?"ROUGH TERRAIN · 4WD":"ALL-TERRAIN");
   weatherStatus.textContent=weatherLabel;
   const timeStatus=document.querySelector("#time-status");
   if(timeStatus)timeStatus.textContent=timeState.label;
