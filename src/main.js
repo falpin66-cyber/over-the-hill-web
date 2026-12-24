@@ -105,14 +105,26 @@ const stopInspectionDrag=event=>{if(inspectionPointer===event.pointerId)inspecti
 canvas.addEventListener("pointerup",stopInspectionDrag);canvas.addEventListener("pointercancel",stopInspectionDrag);
 const garagePanel=document.querySelector("#garage-panel");
 const garageFeedback=document.querySelector("#garage-feedback");
+const garageWallet=document.querySelector("#garage-wallet");
 const hoodToggle=document.querySelector("#hood-toggle");
 let hoodOpen=false;
 const doorsToggle=document.querySelector("#doors-toggle");
 let doorsOpen=false;
 doorsToggle?.addEventListener("click",()=>{doorsOpen=!doorsOpen;car.userData.setDoorsOpen(doorsOpen);doorsToggle.textContent=doorsOpen?"TUTUP PINTU":"BUKA PINTU";garageFeedback.textContent=doorsOpen?"Pintu inspeksi terbuka · kabin dapat diperiksa.":"Pintu kendaraan tertutup.";});
 hoodToggle?.addEventListener("click",()=>{hoodOpen=!hoodOpen;car.userData.setHoodOpen(hoodOpen);hoodToggle.textContent=hoodOpen?"TUTUP KAP MESIN":"BUKA KAP MESIN";garageFeedback.textContent=hoodOpen?"Kap mesin terbuka · ruang mesin dapat diperiksa.":"Kap mesin terkunci kembali.";});
-let garageMods={};
+let garageMods={};let ownedUpgrades={};
 try{garageMods=JSON.parse(localStorage.getItem("oth-garage-mods")||"{}")||{};}catch{garageMods={};}
+try{ownedUpgrades=JSON.parse(localStorage.getItem("oth-owned-upgrades")||"{}")||{};}catch{ownedUpgrades={};}
+const shopLabel=button=>button.dataset.label||button.textContent;
+function refreshGarageShop(){
+ const credits=exploration.progress.credits;
+ if(garageWallet)garageWallet.textContent=credits.toLocaleString("en-US")+" CREDITS";
+ for(const button of document.querySelectorAll("[data-shop-mod]")){
+  const id=button.dataset.shopMod+":"+button.dataset.value,owned=!!ownedUpgrades[id],active=garageMods[button.dataset.shopMod]===button.dataset.value;
+  button.textContent=active?"EQUIPPED · "+shopLabel(button):owned?"EQUIP · "+shopLabel(button):"BUY · "+shopLabel(button)+" · "+Number(button.dataset.cost).toLocaleString("en-US");
+  button.classList.toggle("active",active);
+ }
+}
 driving.engineStage=Number(garageMods.engineStage)||1;
 driving.drivetrain=garageMods.drivetrain||"4wd";
 for(const [key,value] of Object.entries(garageMods))car.userData.applyModification(key,value);
@@ -120,6 +132,20 @@ car.userData.applyModification("engineStage",driving.engineStage);
 function setGarageOpen(open){garagePanel.hidden=!open;garageToggle.setAttribute("aria-expanded",String(open));}
 garageToggle?.addEventListener("click",()=>setGarageOpen(garagePanel.hidden));
 document.querySelector("#garage-close")?.addEventListener("click",()=>setGarageOpen(false));
+document.querySelectorAll("[data-shop-mod]").forEach(button=>button.addEventListener("click",()=>{
+ const key=button.dataset.shopMod,value=button.dataset.value,id=key+":"+value,cost=Number(button.dataset.cost)||0;
+ if(!ownedUpgrades[id]){
+  if(!exploration.spendCredits(cost)){garageFeedback.textContent="Field Credits belum cukup. Butuh "+cost.toLocaleString("en-US")+" credits.";return;}
+  ownedUpgrades[id]=true;localStorage.setItem("oth-owned-upgrades",JSON.stringify(ownedUpgrades));
+ }
+ car.userData.applyModification(key,value);garageMods[key]=value;
+ if(key==="engineStage")driving.engineStage=Number(value);
+ localStorage.setItem("oth-garage-mods",JSON.stringify(garageMods));
+ document.querySelectorAll("[data-shop-mod]").forEach(item=>item.classList.toggle("active",item===button&&item.dataset.shopMod===key));
+ document.querySelectorAll("[data-mod]").forEach(item=>item.classList.toggle("active",item.dataset.mod===key&&item.dataset.value===value));
+ garageFeedback.textContent="Upgrade terpasang: "+shopLabel(button)+". Item sudah menjadi milikmu dan dapat dipasang ulang tanpa biaya.";
+ refreshGarageShop();
+}));
 document.querySelectorAll("[data-mod]").forEach(button=>button.addEventListener("click",()=>{
  const key=button.dataset.mod,value=button.dataset.value;
  car.userData.applyModification(key,value);garageMods[key]=value;
@@ -127,9 +153,10 @@ document.querySelectorAll("[data-mod]").forEach(button=>button.addEventListener(
  if(key==="drivetrain")driving.drivetrain=value;
  localStorage.setItem("oth-garage-mods",JSON.stringify(garageMods));
  document.querySelectorAll(`[data-mod="${key}"]`).forEach(item=>item.classList.toggle("active",item===button));
- garageFeedback.textContent=`Applied: ${key.toUpperCase()} · ${value.toUpperCase()}. Modifikasi tersimpan di perangkat ini.`;
+ garageFeedback.textContent=`Applied: ${key.toUpperCase()} · ${value.toUpperCase()}. Modifikasi tersimpan di perangkat ini.`;refreshGarageShop();
 }));
 for(const button of document.querySelectorAll("[data-mod]"))if(garageMods[button.dataset.mod]===button.dataset.value)button.classList.add("active");
+refreshGarageShop();
 function toggleWinch(){const enabled=winch.toggle(driving);winchButton?.classList.toggle("pressed",enabled);winchButton?.setAttribute("aria-pressed",String(enabled));}
 winchButton?.addEventListener("click",toggleWinch);
 addEventListener("keydown",e=>{if(e.code==="KeyE"&&!e.repeat){toggleWinch();e.preventDefault();}});
@@ -190,6 +217,7 @@ function frame(now){
   if(expeditionProgress)expeditionProgress.textContent=expeditionState.finished?"ALL CHECKPOINTS":`CHECKPOINT ${expeditionState.current} / ${expeditionState.total}`;
   if(expeditionFill)expeditionFill.style.width=`${expeditionState.current/expeditionState.total*100}%`;
   if(expeditionCredits)expeditionCredits.textContent=expeditionState.credits.toLocaleString("en-US");
+  refreshGarageShop();
   if(newExpeditionButton)newExpeditionButton.hidden=!expeditionState.finished;
   if(campPanel)campPanel.hidden=!campState.nearby;
   if(campName&&campState.nearby)campName.textContent=campState.name;
