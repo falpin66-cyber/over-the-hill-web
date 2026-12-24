@@ -10,6 +10,7 @@ export function createCar(){
  const glass=new THREE.MeshPhysicalMaterial({color:0x52676a,metalness:.12,roughness:.16,transparent:true,opacity:.38,depthWrite:false,clearcoat:.95,clearcoatRoughness:.08,reflectivity:.9});
  const bodyParts=new THREE.Group();bodyRig.add(bodyParts);
  let hoodPivot=null,hoodOpen=false,doorsOpen=false,dashboardNeedles=[],steeringWheel=null,gaugeFaceMaterial=null,gaugeMarkMaterial=null;
+ let rearBrakeMaterial=null,rearReverseMaterial=null;
  const buildBody=(model="trailSUV")=>{
   bodyParts.traverse(object=>{if(object.isMesh){object.geometry?.dispose();if(object.material&&!([bodyMat,dark,glass].includes(object.material)))object.material.dispose();}});
   bodyParts.clear();
@@ -33,8 +34,8 @@ export function createCar(){
   const grilleMat=new THREE.MeshStandardMaterial({color:0x171d1c,metalness:.48,roughness:.58});
   const trimMat=new THREE.MeshStandardMaterial({color:0x7d8981,metalness:.72,roughness:.3});
   const lampMat=new THREE.MeshStandardMaterial({color:0xe9e4ca,emissive:0xd9d3ae,emissiveIntensity:.28,roughness:.2});
-  const tailMat=new THREE.MeshStandardMaterial({color:0x742f25,emissive:0x3c100b,emissiveIntensity:.18});
-  const reverseLampMat=new THREE.MeshStandardMaterial({color:0xcbd5d1,emissive:0x17201e,emissiveIntensity:.08,roughness:.24});
+  rearBrakeMaterial=new THREE.MeshStandardMaterial({color:0x742f25,emissive:0x3c100b,emissiveIntensity:.18});
+  rearReverseMaterial=new THREE.MeshStandardMaterial({color:0xcbd5d1,emissive:0x17201e,emissiveIntensity:.08,roughness:.24});
   // Sculpted hood, cabin structure and readable interior details.
   const interiorMat=new THREE.MeshStandardMaterial({color:0x171b1a,roughness:.92});
   const seatMat=new THREE.MeshStandardMaterial({color:0x343936,roughness:.88});
@@ -175,9 +176,9 @@ export function createCar(){
    add(new THREE.SphereGeometry(.12,16,10),lampMat,[x,1.39,1.955]);
    add(new THREE.BoxGeometry(.12,.12,.18),dark,[x*1.22,1.76,.66]);
    add(new THREE.BoxGeometry(.055,.06,.12),trimMat,[x*1.22,1.84,.66]);
-   const tailLamp=add(new THREE.BoxGeometry(.14,.22,.075),tailMat,[x*.88,1.12,-2.0]);
+   const tailLamp=add(new THREE.BoxGeometry(.14,.22,.075),rearBrakeMaterial,[x*.88,1.12,-2.0]);
    tailLamp.userData.rearLamp=true;
-   const reverseLamp=add(new THREE.BoxGeometry(.09,.075,.078),reverseLampMat,[x*.88,1.27,-2.005]);
+   const reverseLamp=add(new THREE.BoxGeometry(.09,.075,.078),rearReverseMaterial,[x*.88,1.27,-2.005]);
    reverseLamp.userData.reverseLamp=true;
    add(new THREE.BoxGeometry(.12,.055,.075),trimMat,[x*.88,1.34,-2.0]);
    add(new THREE.BoxGeometry(.12,.12,2.1),dark,[x*1.02,.68,-.05]);
@@ -525,10 +526,10 @@ export function createCar(){
  root.userData.updateRearLights=(reverseInput=false,speed=0,nightFactor=0)=>{
   const braking=!!reverseInput&&speed>.15;
   const reversing=!!reverseInput&&speed<=.15;
-  tailMat.emissive.setHex(braking?0xff1608:0x3c100b);
-  tailMat.emissiveIntensity=braking?2.1:.18+THREE.MathUtils.clamp(nightFactor,0,1)*.72;
-  reverseLampMat.emissive.setHex(0xdcebe8);
-  reverseLampMat.emissiveIntensity=reversing?1.65:.08;
+  rearBrakeMaterial.emissive.setHex(braking?0xff1608:0x3c100b);
+  rearBrakeMaterial.emissiveIntensity=braking?2.1:.18+THREE.MathUtils.clamp(nightFactor,0,1)*.72;
+  rearReverseMaterial.emissive.setHex(0xdcebe8);
+  rearReverseMaterial.emissiveIntensity=reversing?1.65:.08;
  };
  root.userData.applyModification("tire","standard");
  return root;
