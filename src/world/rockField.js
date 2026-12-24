@@ -5,7 +5,7 @@ export function getRockField(){
   if(Math.abs(x)<9&&Math.abs(z)<12)continue;
   const scale=.35+(i%7)*.16;
   rocks.push({
-   x,z,scale,
+   index:i,x,z,scale,
    sx:scale*(1.1+(i%3)*.2),
    sy:scale*.65,
    sz:scale*(.8+(i%4)*.16),
