@@ -25,11 +25,12 @@ export function createTireTracks(scene,heightAt){
  let written=0;
  function addSegment(side,current){
   const last=previous[side];
-  previous[side]=current;
-  if(!last||written>=capacity)return;
+  if(!last){previous[side]=current;return;}
+  if(written>=capacity)return;
   const dx=current.x-last.x,dz=current.z-last.z;
   const length=Math.hypot(dx,dz);
-  if(length<.001)return;
+  if(length<.22)return;
+  previous[side]=current;
   const nx=-dz/length*.19,nz=dx/length*.19;
   const points=[
    [last.x+nx,last.z+nz],
@@ -51,7 +52,7 @@ export function createTireTracks(scene,heightAt){
  }
  return {
   update(x,z,heading,speed){
-   if(Math.abs(speed)<.7)return;
+   if(Math.abs(speed)<.7){previous[0]=previous[1]=null;return;}
    const c=Math.cos(heading),s=Math.sin(heading);
    for(let side=0;side<2;side++){
     const localX=side===0?-.88:.88,localZ=-1.25;
