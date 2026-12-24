@@ -411,6 +411,7 @@ export function createCar(){
  const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.25,.2,.2),dark);
  bumper.position.set(0,.72,1.95);bodyRig.add(bumper);
  const suspension={stiffness:34,damping:8.5,maxCompression:.30,maxDroop:.20};
+ let tirePressureMode="trail";
  let tireBaseY=.55,liftHeight=0;
  root.userData.updateWheels=(speed,dt,heightAt,x,z,heading,steer=0,surfaceAt=heightAt)=>{
   const c=Math.cos(heading),s=Math.sin(heading);
@@ -426,6 +427,9 @@ export function createCar(){
    wheel.compression=THREE.MathUtils.clamp(wheel.compression+wheel.velocity*dt,-suspension.maxCompression,suspension.maxDroop);
    wheel.pivot.position.y=wheel.baseY+wheel.compression;
    const travel=wheel.compression;
+   const pressureFlex=tirePressureMode==="mud"?.105:tirePressureMode==="road"?.025:.065;
+   const loadFlex=THREE.MathUtils.clamp(Math.max(0,-travel)*.34,0,.075);
+   wheel.tire.scale.y=1+pressureFlex+loadFlex;
    wheel.spring.position.y=.83+travel*.48;
    wheel.spring.scale.y=1-travel*.75;
    wheel.shockBody.position.y=.83+travel*.48;
@@ -440,6 +444,7 @@ export function createCar(){
   updateUnderbody();
  };
  root.userData.applyModification=(key,value)=>{
+  if(key==="tirePressure")tirePressureMode=["road","trail","mud"].includes(value)?value:"trail";
   if(key==="suspensionMode"){
    const modes={
     comfort:{stiffness:27,damping:10.5,maxCompression:.34,maxDroop:.22},
@@ -456,7 +461,6 @@ export function createCar(){
     mudterrain:{radius:.58,width:.40,baseY:.65,lug:.085}
    };
    const cfg=configs[value]??configs.standard;
-   suspension.maxCompression=value==="mudterrain"?.34:.30;
    for(const wheel of wheels){
     tireBaseY=cfg.baseY;
     wheel.baseY=tireBaseY+liftHeight;
