@@ -3,6 +3,7 @@ import * as THREE from "three";
 export function createTireTracks(scene,heightAt){
  const capacity=1800;
  const positions=new Float32Array(capacity*4*3);
+ const colors=new Float32Array(capacity*4*3);
  const indices=new Uint32Array(capacity*6);
  for(let i=0;i<capacity;i++){
   const v=i*4,k=i*6;
@@ -11,10 +12,11 @@ export function createTireTracks(scene,heightAt){
  }
  const geometry=new THREE.BufferGeometry();
  geometry.setAttribute("position",new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));
+ geometry.setAttribute("color",new THREE.BufferAttribute(colors,3).setUsage(THREE.DynamicDrawUsage));
  geometry.setIndex(new THREE.BufferAttribute(indices,1));
  geometry.setDrawRange(0,0);
  const material=new THREE.MeshStandardMaterial({
-  color:0x29291f,roughness:1,transparent:true,opacity:.48,
+  color:0xffffff,vertexColors:true,roughness:1,transparent:true,opacity:.48,
   depthWrite:false,side:THREE.DoubleSide
  });
  const mesh=new THREE.Mesh(geometry,material);
@@ -46,9 +48,14 @@ export function createTireTracks(scene,heightAt){
    positions[offset+i*3]=x;
    positions[offset+i*3+1]=heightAt(x,z)+.045;
    positions[offset+i*3+2]=z;
+   const shade=.72-slip*.28;
+   colors[offset+i*3]=shade*.22;
+   colors[offset+i*3+1]=shade*.205;
+   colors[offset+i*3+2]=shade*.16;
   }
   written++;
   geometry.attributes.position.needsUpdate=true;
+  geometry.attributes.color.needsUpdate=true;
   geometry.setDrawRange(0,Math.min(written,capacity)*6);
   geometry.computeBoundingSphere();
  }
