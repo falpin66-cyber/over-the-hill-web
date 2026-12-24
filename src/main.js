@@ -119,6 +119,7 @@ function frame(now){
  car.userData.updateDashboard(driving.speed,controls.forward?1:0,timeState.nightFactor);
  car.userData.updateEngine(dt,driving.speed/18,controls.forward?1:0);
  const ground=stepVehicle(driving,controls,dt,heightAt,surfaceAt);
+ car.userData.updateSteering(driving.steer,dt);
  winch.update(driving,{y:ground},dt);
  car.position.set(driving.x,ground,driving.z);
  car.rotation.set(driving.pitch,driving.heading, -driving.roll,"YXZ");
