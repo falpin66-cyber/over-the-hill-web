@@ -2,6 +2,7 @@ import * as THREE from "three";
 
 export function createWinch(scene,heightAt){
  const material=new THREE.LineBasicMaterial({color:0xe4c58a,transparent:true,opacity:.95});
+ const slackColor=new THREE.Color(0xe4c58a),tensionColor=new THREE.Color(0xff6547);
  const points=Array.from({length:17},()=>new THREE.Vector3());
  const geometry=new THREE.BufferGeometry().setFromPoints(points);
  const cable=new THREE.Line(geometry,material);
@@ -30,7 +31,9 @@ export function createWinch(scene,heightAt){
   cableStart.set(vehicle.x+Math.sin(heading)*1.05,carPosition.y+1.12,vehicle.z+Math.cos(heading)*1.05);
   const dx=anchor.x-cableStart.x,dz=anchor.z-cableStart.z;
   const horizontal=Math.hypot(dx,dz);
-  const sag=Math.min(1.8,horizontal*.075);
+  const tension=THREE.MathUtils.clamp((horizontal-5)/13,0,1);
+  material.color.copy(slackColor).lerp(tensionColor,tension);
+  const sag=Math.min(1.8,horizontal*.075)*(1-tension*.78);
   curveMid.set((cableStart.x+anchor.x)*.5,(cableStart.y+anchor.y)*.5-sag,(cableStart.z+anchor.z)*.5);
   for(let i=0;i<points.length;i++){
    const t=i/(points.length-1),u=1-t;
