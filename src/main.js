@@ -9,6 +9,7 @@ import {createDayNightSystem} from "./world/dayNight.js";
 import {createEnvironment} from "./world/env.js";
 import {createVegetation} from "./world/vegetation.js";
 import {createCar} from "./vehicle/car.js";
+import {createDieselSmoke} from "./vehicle/dieselSmoke.js";
 import {createBodyDynamics} from "./vehicle/bodyDynamics.js";
 import {createDrivingState,stepVehicle} from "./vehicle/physics.js";
 import {updateCamera} from "./systems/camera.js";
@@ -55,6 +56,7 @@ renderer.toneMappingExposure=1.1;
 
 const car=createCar();
 const bodyDynamics=createBodyDynamics(car);
+const dieselSmoke=createDieselSmoke(scene,car);
 car.position.set(0,heightAt(0,0),0);
 scene.add(car);
 const controls=createControls();
@@ -62,6 +64,22 @@ const driving=createDrivingState();
 const audio=createAudio();
 const winch=createWinch(scene,heightAt);
 const winchButton=document.querySelector("#winch-button");
+const garageToggle=document.querySelector("#garage-toggle");
+const garagePanel=document.querySelector("#garage-panel");
+const garageFeedback=document.querySelector("#garage-feedback");
+const garageMods=JSON.parse(localStorage.getItem("oth-garage-mods")||"{}");
+for(const [key,value] of Object.entries(garageMods))car.userData.applyModification(key,value);
+function setGarageOpen(open){garagePanel.hidden=!open;garageToggle.setAttribute("aria-expanded",String(open));}
+garageToggle?.addEventListener("click",()=>setGarageOpen(garagePanel.hidden));
+document.querySelector("#garage-close")?.addEventListener("click",()=>setGarageOpen(false));
+document.querySelectorAll("[data-mod]").forEach(button=>button.addEventListener("click",()=>{
+ const key=button.dataset.mod,value=button.dataset.value;
+ car.userData.applyModification(key,value);garageMods[key]=value;
+ localStorage.setItem("oth-garage-mods",JSON.stringify(garageMods));
+ document.querySelectorAll(`[data-mod="${key}"]`).forEach(item=>item.classList.toggle("active",item===button));
+ garageFeedback.textContent=`Applied: ${key.toUpperCase()} · ${value.toUpperCase()}. Modifikasi tersimpan di perangkat ini.`;
+}));
+for(const button of document.querySelectorAll("[data-mod]"))if(garageMods[button.dataset.mod]===button.dataset.value)button.classList.add("active");
 function toggleWinch(){const enabled=winch.toggle(driving);winchButton?.classList.toggle("pressed",enabled);winchButton?.setAttribute("aria-pressed",String(enabled));}
 winchButton?.addEventListener("click",toggleWinch);
 addEventListener("keydown",e=>{if(e.code==="KeyE"&&!e.repeat){toggleWinch();e.preventDefault();}});
@@ -94,6 +112,7 @@ function frame(now){
  waterSplashes.update(dt,driving.x,driving.z,driving.heading,driving.speed);
  mudSpray.update(dt,driving.x,driving.z,driving.heading,driving.speed);
  dust.update(dt,driving.x,driving.z,driving.heading,driving.speed,driving.surface,weatherLabel);
+ dieselSmoke.update(dt,car.userData.dieselEnabled,controls.forward,driving.speed);
  mudDeformation.update(dt,driving.x,driving.z,driving.heading,driving.speed);
  updateCamera(camera,car,dt,driving);
  renderer.render(scene,camera);
