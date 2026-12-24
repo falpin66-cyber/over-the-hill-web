@@ -50,5 +50,5 @@ export function createTerrain(scene){
  const texture=makeGroundTexture();
  const m=new THREE.MeshStandardMaterial({map:texture,bumpMap:texture,bumpScale:.12,roughness:1,metalness:0});
  const mesh=new THREE.Mesh(g,m);mesh.receiveShadow=true;scene.add(mesh);
- return {mesh,heightAt};
+ return {mesh,heightAt,material:m};
 }
