@@ -117,6 +117,18 @@ export function createCar(){
   tread.rotation.y=Math.PI/2;pivot.add(tread);
   const brakeDisc=new THREE.Mesh(new THREE.CylinderGeometry(.255,.255,.035,24),wheelMetal);
   brakeDisc.rotation.z=Math.PI/2;pivot.add(brakeDisc);
+  const beadRings=[];
+  const rimBolts=[];
+  for(const side of [-1,1]){
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(.165,.018,7,32),blackRim);
+   ring.rotation.y=Math.PI/2;ring.position.x=side*.174;pivot.add(ring);beadRings.push(ring);
+   for(let i=0;i<12;i++){
+    const a=i/12*Math.PI*2;
+    const bolt=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),wheelMetal);
+    bolt.position.set(side*.195,Math.sin(a)*.145,Math.cos(a)*.145);
+    pivot.add(bolt);rimBolts.push(bolt);
+   }
+  }
   root.add(pivot);
   const caliper=new THREE.Mesh(new THREE.BoxGeometry(.13,.22,.12),dark);
   caliper.position.set(x*1.27,.55,z+.08);caliper.castShadow=true;root.add(caliper);
@@ -133,7 +145,7 @@ export function createCar(){
   shockBody.position.set(x*.78,.83,z);root.add(shockBody);
   const shockRod=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.28,8),wheelMetal);
   shockRod.position.set(x*.78,.62,z);root.add(shockRod);
-  wheels.push({pivot,tire,hub,tread,spring,shockBody,shockRod,baseY:.55,phase:0,velocity:0,compression:0,front:z>0,lugs:[]});
+  wheels.push({pivot,tire,hub,tread,spring,shockBody,shockRod,beadRings,rimBolts,baseY:.55,phase:0,velocity:0,compression:0,front:z>0,lugs:[]});
  }
  const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.25,.2,.2),dark);
  bumper.position.set(0,.72,1.95);bodyRig.add(bumper);
@@ -178,16 +190,16 @@ export function createCar(){
     wheel.hub.position.x=0;wheel.hub.geometry.dispose();wheel.hub.geometry=new THREE.CylinderGeometry(value==="mudterrain"?.205:.19,value==="mudterrain"?.205:.19,cfg.width+.015,20);
     for(const lug of wheel.lugs){wheel.pivot.remove(lug);lug.geometry.dispose();}
     wheel.lugs=[];
-    if(cfg.lug>0){
-     const lugMat=dark;
-     const count=value==="mudterrain"?20:16;
-     for(let i=0;i<count;i++){
-      const a=i/count*Math.PI*2;
-      const lug=new THREE.Mesh(new THREE.BoxGeometry(.13,cfg.width*.92,cfg.lug),lugMat);
-      lug.position.set(Math.sin(a)*(cfg.radius-cfg.lug*.25),0,Math.cos(a)*(cfg.radius-cfg.lug*.25));
-      lug.rotation.y=a;lug.castShadow=true;wheel.pivot.add(lug);wheel.lugs.push(lug);
-     }
+    const count=value==="mudterrain"?40:value==="allterrain"?32:24;
+    for(let i=0;i<count;i++){
+     const a=i/count*Math.PI*2;
+     const block=new THREE.Mesh(new THREE.BoxGeometry(cfg.width*.78,.13,.075),dark);
+     block.position.set(0,Math.sin(a)*(cfg.radius-.012),Math.cos(a)*(cfg.radius-.012));
+     block.rotation.x=-a;block.castShadow=true;block.receiveShadow=true;
+     wheel.pivot.add(block);wheel.lugs.push(block);
     }
+    for(const ring of wheel.beadRings)ring.position.x=Math.sign(ring.position.x)*(cfg.width*.5+.012);
+    for(const bolt of wheel.rimBolts)bolt.position.x=Math.sign(bolt.position.x)*(cfg.width*.5+.033);
    }
   }
   if(key==="rim"){
