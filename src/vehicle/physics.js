@@ -32,13 +32,23 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  const right=surfaceAt(state.x-directionZ*.9,state.z+directionX*.9);
  const slopeForward=(ahead-behind)/(sample*2);
  const slopeSide=(left-right)/1.8;
- const mud=isMud(state.x,state.z);
- let rockContact=false;
+ const wheelContacts=[];
+ let mudWheels=0,rockWheels=0;
+ const wheelCos=Math.cos(state.heading),wheelSin=Math.sin(state.heading);
  for(const wx of [-1.08,1.08])for(const wz of [-1.25,1.25]){
-  const px=state.x+wx*Math.cos(state.heading)+wz*Math.sin(state.heading);
-  const pz=state.z-wx*Math.sin(state.heading)+wz*Math.cos(state.heading);
-  if(surfaceAt(px,pz)-heightAt(px,pz)>.16)rockContact=true;
+  const px=state.x+wx*wheelCos+wz*wheelSin;
+  const pz=state.z-wx*wheelSin+wz*wheelCos;
+  const onMud=isMud(px,pz);
+  const rockRise=surfaceAt(px,pz)-heightAt(px,pz);
+  const onRock=rockRise>.16;
+  if(onMud)mudWheels++;
+  if(onRock)rockWheels++;
+  wheelContacts.push(onMud?.68:onRock?.84:1);
  }
+ const mud=mudWheels>=2||isMud(state.x,state.z);
+ const rockContact=rockWheels>0;
+ const wheelTraction=wheelContacts.reduce((sum,value)=>sum+value,0)/wheelContacts.length;
+ state.wheelContacts={mud:mudWheels,rock:rockWheels};
  state.surface=mud?"MUD":rockContact?"ROCK":"DRY";
  const throttle=(input.forward?1:0)-(input.reverse?1:0);
  const gravityAlongSlope=-slopeForward*9.81;
@@ -51,7 +61,7 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  const tireGrip=.55+.45*Math.pow(tireHealth,1.6);
  const suspensionGrip=.68+.32*Math.pow(suspensionHealth,1.25);
  const conditionGrip=(.72+clamp(Number(state.vehicleCondition??1),0,1)*.28)*tireGrip*suspensionGrip;
- const traction=baseTraction*(mud?.68:rockContact?.84:1)*driveGrip*conditionGrip;
+ const traction=baseTraction*wheelTraction*driveGrip*conditionGrip;
  const stage=Math.max(1,Math.min(4,Number(state.engineStage)||1));
  const stagePower=[1,1.12,1.27,1.43][stage-1];
  const lowRange=drivetrain==="4lo";
@@ -64,7 +74,7 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  if(!throttle&&Math.abs(state.speed)<.16)state.speed=0;
  const steerTarget=(input.left?1:0)-(input.right?1:0);
  const speedFactor=clamp(Math.abs(state.speed)/5,0,1);
- const steeringGrip=(mud?.78:rockContact?.9:1)*(.62+.38*tireGrip)*(.74+.26*suspensionGrip);
+ const steeringGrip=clamp(wheelTraction+.12, .68, 1)*(.62+.38*tireGrip)*(.74+.26*suspensionGrip);
  const suspensionInstability=(1-suspensionHealth)*.12;
  const steeringResponse=5*(.72+.28*suspensionGrip);
  state.steer=lerp(state.steer,steerTarget,Math.min(1,dt*steeringResponse));
