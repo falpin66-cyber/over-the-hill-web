@@ -69,6 +69,9 @@ const garagePanel=document.querySelector("#garage-panel");
 const garageFeedback=document.querySelector("#garage-feedback");
 const hoodToggle=document.querySelector("#hood-toggle");
 let hoodOpen=false;
+const doorsToggle=document.querySelector("#doors-toggle");
+let doorsOpen=false;
+doorsToggle?.addEventListener("click",()=>{doorsOpen=!doorsOpen;car.userData.setDoorsOpen(doorsOpen);doorsToggle.textContent=doorsOpen?"TUTUP PINTU":"BUKA PINTU";garageFeedback.textContent=doorsOpen?"Pintu inspeksi terbuka · kabin dapat diperiksa.":"Pintu kendaraan tertutup.";});
 hoodToggle?.addEventListener("click",()=>{hoodOpen=!hoodOpen;car.userData.setHoodOpen(hoodOpen);hoodToggle.textContent=hoodOpen?"TUTUP KAP MESIN":"BUKA KAP MESIN";garageFeedback.textContent=hoodOpen?"Kap mesin terbuka · ruang mesin dapat diperiksa.":"Kap mesin terkunci kembali.";});
 let garageMods={};
 try{garageMods=JSON.parse(localStorage.getItem("oth-garage-mods")||"{}")||{};}catch{garageMods={};}
@@ -112,6 +115,7 @@ function frame(now){
  const weatherLabel=weather.update(dt,driving.x,driving.z,timeState);
  car.userData.updateHeadlights(timeState.nightFactor);
  car.userData.updateHood(dt);
+ car.userData.updateDoors(dt);
  car.userData.updateEngine(dt,driving.speed/18,controls.forward?1:0);
  const ground=stepVehicle(driving,controls,dt,heightAt,surfaceAt);
  winch.update(driving,{y:ground},dt);
