@@ -11,26 +11,35 @@ export function createCar(){
  cabin.position.set(0,1.78,-.15);cabin.castShadow=true;root.add(cabin);
  const hood=new THREE.Mesh(new THREE.BoxGeometry(2.05,.18,1.15),bodyMat);
  hood.position.set(0,1.48,1.15);root.add(hood);
+ const wheelMetal=new THREE.MeshStandardMaterial({color:0x9a9b91,metalness:.7,roughness:.3});
  const wheels=[];
  for(const x of [-1,1])for(const z of [-1.25,1.25]){
   const pivot=new THREE.Group();
   pivot.position.set(x*1.08,.55,z);
-  const tire=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.32,20),dark);
+  const tire=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.32,24),dark);
   tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.335,12),new THREE.MeshStandardMaterial({color:0x9a9b91,metalness:.7,roughness:.3}));
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.335,16),wheelMetal);
   hub.rotation.z=Math.PI/2;pivot.add(hub);
-  root.add(pivot);wheels.push({pivot,baseY:.55,phase:0});
+  const tread=new THREE.Mesh(new THREE.TorusGeometry(.435,.045,5,24),dark);
+  tread.rotation.y=Math.PI/2;pivot.add(tread);
+  root.add(pivot);
+  wheels.push({pivot,baseY:.55,phase:0,velocity:0,compression:0,front:z>0});
  }
  const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.25,.2,.2),dark);
  bumper.position.set(0,.72,1.95);root.add(bumper);
- root.userData.updateWheels=(speed,dt,heightAt,x,z,heading)=>{
+ const suspension={stiffness:34,damping:8.5,maxCompression:.30,maxDroop:.20};
+ root.userData.updateWheels=(speed,dt,heightAt,x,z,heading,steer=0)=>{
   const c=Math.cos(heading),s=Math.sin(heading);
   for(const wheel of wheels){
    const lx=wheel.pivot.position.x,lz=wheel.pivot.position.z;
    const wx=x+lx*c+lz*s,wz=z-lx*s+lz*c;
    const localGround=heightAt(wx,wz)-heightAt(x,z);
-   const targetY=wheel.baseY+THREE.MathUtils.clamp(localGround,-.34,.34);
-   wheel.pivot.position.y=THREE.MathUtils.damp(wheel.pivot.position.y,targetY,18,dt);
+   const target=THREE.MathUtils.clamp(localGround,-suspension.maxCompression,suspension.maxDroop);
+   const acceleration=(target-wheel.compression)*suspension.stiffness-wheel.velocity*suspension.damping;
+   wheel.velocity+=acceleration*dt;
+   wheel.compression=THREE.MathUtils.clamp(wheel.compression+wheel.velocity*dt,-suspension.maxCompression,suspension.maxDroop);
+   wheel.pivot.position.y=wheel.baseY+wheel.compression;
+   if(wheel.front)wheel.pivot.rotation.y=steer*.38;
    wheel.phase+=speed*dt/.48;
    for(const part of wheel.pivot.children)part.rotation.x=wheel.phase;
   }
