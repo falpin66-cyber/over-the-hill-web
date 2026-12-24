@@ -24,7 +24,7 @@ export function createExplorationSystem(scene,heightAt){
   const orb=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),coreMat);orb.position.y=7.6;group.add(orb);
   markers.push({group,ring,orb,point,index:i});
  });
- function persist(){try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch{}}
+ function persist(){saved.routeIndex=index;saved.finished=finished;try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch{}}
  function update(dt,x,z){
   toastTimer=Math.max(0,toastTimer-dt);
   for(const marker of markers){
@@ -49,6 +49,6 @@ export function createExplorationSystem(scene,heightAt){
  }
  function addCredits(amount){saved.credits+=Math.max(0,Math.floor(amount));persist();}
  function spendCredits(amount){const cost=Math.max(0,Math.floor(amount));if(saved.credits<cost)return false;saved.credits-=cost;persist();return true;}
- function newExpedition(){index=0;finished=false;message="New expedition started. Follow the first beacon.";toastTimer=4;}
+ function newExpedition(){index=0;finished=false;message="New expedition started. Follow the first beacon.";toastTimer=4;persist();}
  return {update,newExpedition,addCredits,spendCredits,get progress(){return {credits:saved.credits,completed:saved.completed};}};
 }
