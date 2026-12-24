@@ -35,3 +35,6 @@
 .contract-reward b{color:#f1c77f}
 .contract-panel #contract-progress{margin-top:7px;color:#85d9c1;font-size:9px}
 @media(max-width:700px){.contract-panel{top:auto;bottom:148px;right:10px;width:178px;padding:9px 10px;font-size:10px}.contract-panel strong{font-size:11px}.contract-panel #contract-message{min-height:26px}}
+
+
+.vehicle-collection{display:grid;grid-template-columns:1fr;gap:6px}.vehicle-collection>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 9px;background:#ffffff08;border:1px solid #ffffff1c;border-radius:4px}.vehicle-collection b{font:800 9px "DM Sans",sans-serif;letter-spacing:.7px}.vehicle-collection span{font:700 8px "DM Sans",sans-serif;color:#c5bda9;text-align:right}.vehicle-collection span.owned{color:#b9d49b}.vehicle-collection span.selected{color:#f0c77f}.vehicle-spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.vehicle-spec-grid>div{padding:8px;background:#ffffff08;border:1px solid #ffffff18;border-radius:4px;min-width:0}.vehicle-spec-grid span{display:block;color:#aeb8a7;font:700 7px "DM Sans",sans-serif;letter-spacing:1px;margin-bottom:4px}.vehicle-spec-grid b{display:block;color:#f1e5cb;font:800 10px "DM Sans",sans-serif;overflow-wrap:anywhere}
