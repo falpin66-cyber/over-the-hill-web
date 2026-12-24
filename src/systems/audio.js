@@ -1,5 +1,5 @@
 export function createAudio(){
- let ctx=null,master=null,engineGain=null,gravelGain=null,oscA=null,oscB=null,gravelSource=null,gravelFilter=null;
+ let ctx=null,master=null,engineGain=null,gravelGain=null,oscA=null,oscB=null,gravelSource=null,gravelFilter=null,engineLfo=null,engineLfoDepth=null;
  let started=false;
  const smooth=(param,value,time=.12)=>param.setTargetAtTime(value,ctx.currentTime,time);
  function start(){
@@ -13,8 +13,9 @@ export function createAudio(){
    oscA=ctx.createOscillator();oscA.type="sawtooth";oscA.frequency.value=38;oscA.connect(engineFilter);oscA.start();
    const harmonic=ctx.createGain();harmonic.gain.value=.22;harmonic.connect(engineFilter);
    oscB=ctx.createOscillator();oscB.type="triangle";oscB.frequency.value=76;oscB.connect(harmonic);oscB.start();
-   const pulse=ctx.createGain();pulse.gain.value=.0;pulse.connect(engineFilter);
-   const lfo=ctx.createOscillator();lfo.type="square";lfo.frequency.value=7;lfo.connect(pulse.gain);lfo.start();
+   engineLfo=ctx.createOscillator();engineLfo.type="sine";engineLfo.frequency.value=6.5;
+   engineLfoDepth=ctx.createGain();engineLfoDepth.gain.value=.012;
+   engineLfo.connect(engineLfoDepth);engineLfoDepth.connect(engineGain.gain);engineLfo.start();
    const noiseBuffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=noiseBuffer.getChannelData(0);
    for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.35;
    gravelSource=ctx.createBufferSource();gravelSource.buffer=noiseBuffer;gravelSource.loop=true;
@@ -25,14 +26,17 @@ export function createAudio(){
   }
   if(ctx.state==="suspended")ctx.resume();
  }
- function update(speed=0,throttle=0,drivetrain="4wd",surface="ROAD",diesel=false){
+ function update(speed=0,throttle=0,drivetrain="4wd",surface="ROAD",diesel=false,reverse=false){
   if(!ctx||!started||ctx.state!=="running")return;
   const velocity=Math.min(1,Math.abs(speed)/22);
   const load=Math.max(0,Math.min(1,throttle));
-  const rpm=38+velocity*62+load*24+(drivetrain==="4lo"?-7:0);
+  const rpm=38+velocity*62+load*24+(drivetrain==="4lo"?-7:0)+(reverse?-5:0)+(diesel?-3:0);
   smooth(oscA.frequency,rpm,.09);smooth(oscB.frequency,rpm*2,.09);
-  smooth(engineGain.gain,.075+velocity*.12+load*.065,.16);
-  smooth(gravelGain.gain,(surface==="MUD"?.012:surface==="ROCK"?.024:.009)*velocity,.2);
+  smooth(engineGain.gain,.105+velocity*.105+load*.075,.16);
+  smooth(engineLfo.frequency,5.5+velocity*3.5+(diesel?1.2:0),.2);
+  smooth(engineLfoDepth.gain,diesel?.018:.012,.2);
+  const surfaceLevel=surface==="MUD"?.018:surface==="ROCK"?.03:.009;
+  smooth(gravelGain.gain,surfaceLevel*velocity*(reverse?.72:1),.2);
   smooth(gravelFilter.frequency,500+velocity*1500,.2);
   smooth(master.gain,diesel?.34:.42,.25);
  }
