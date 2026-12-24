@@ -5,9 +5,9 @@ function nineMarks(){return 9;}
 export function createCar(){
  const root=new THREE.Group(),bodyRig=new THREE.Group();
  root.userData.bodyRig=bodyRig;
- const bodyMat=new THREE.MeshStandardMaterial({color:0x9d4f32,metalness:.18,roughness:.48});
+ const bodyMat=new THREE.MeshPhysicalMaterial({color:0x9d4f32,metalness:.22,roughness:.46,clearcoat:.58,clearcoatRoughness:.24,reflectivity:.62});
  const dark=new THREE.MeshStandardMaterial({color:0x202827,roughness:.8});
- const glass=new THREE.MeshStandardMaterial({color:0x52676a,metalness:.18,roughness:.2,transparent:true,opacity:.34,depthWrite:false});
+ const glass=new THREE.MeshPhysicalMaterial({color:0x52676a,metalness:.12,roughness:.16,transparent:true,opacity:.38,depthWrite:false,clearcoat:.95,clearcoatRoughness:.08,reflectivity:.9});
  const bodyParts=new THREE.Group();bodyRig.add(bodyParts);
  let hoodPivot=null,hoodOpen=false,doorsOpen=false,dashboardNeedles=[],steeringWheel=null,gaugeFaceMaterial=null,gaugeMarkMaterial=null;
  const buildBody=(model="trailSUV")=>{
@@ -203,6 +203,16 @@ export function createCar(){
   if(surface==="MUD"&&moving>.12)mudAccumulation=Math.min(1,mudAccumulation+dt*(.035+moving*.055));
   else if(weather==="RAIN")mudAccumulation=Math.max(0,mudAccumulation-dt*.008);
   mudVisualMat.opacity=mudAccumulation*.72;
+ };
+ let bodyWetness=0;
+ root.userData.updateSurfaceAppearance=(dt,weather,surface)=>{
+  const target=weather==="RAIN"?.9:weather==="OVERCAST"?.24:surface==="MUD"?.12:0;
+  bodyWetness=THREE.MathUtils.damp(bodyWetness,target,weather==="RAIN"?1.8:0.45,dt);
+  bodyMat.roughness=THREE.MathUtils.lerp(.46,.2,bodyWetness);
+  bodyMat.clearcoatRoughness=THREE.MathUtils.lerp(.24,.07,bodyWetness);
+  glass.roughness=THREE.MathUtils.lerp(.16,.075,bodyWetness);
+  glass.opacity=THREE.MathUtils.lerp(.38,.46,bodyWetness);
+  mudVisualMat.opacity=THREE.MathUtils.clamp(mudAccumulation*.72+bodyWetness*.035,0,.76);
  };
  root.userData.setHoodOpen=open=>{hoodOpen=!!open;};
  root.userData.updateHood=dt=>{
