@@ -294,7 +294,9 @@ export function createCar(){
   shockBody.position.set(x*.78,.83,z);root.add(shockBody);
   const shockRod=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.28,8),wheelMetal);
   shockRod.position.set(x*.78,.62,z);root.add(shockRod);
-  wheels.push({pivot,tire,hub,tread,spring,shockBody,shockRod,beadRings,rimBolts,mudBlobs,baseY:.55,phase:0,velocity:0,compression:0,front:z>0,lugs:[]});
+  const mudflap=new THREE.Mesh(new THREE.BoxGeometry(.34,.38,.045),accessoryDark);
+  mudflap.position.set(x*1.08,.39,z+(z>0?.37:-.37));mudflap.castShadow=true;root.add(mudflap);
+  wheels.push({pivot,tire,hub,tread,spring,shockBody,shockRod,beadRings,rimBolts,mudBlobs,mudflap,baseY:.55,phase:0,velocity:0,compression:0,front:z>0,lugs:[]});
  }
  // Visible 4x4 underbody: axles, differentials, prop shaft and protective plates.
  const underbody=new THREE.Group();root.add(underbody);
@@ -410,6 +412,7 @@ export function createCar(){
    wheel.shockBody.scale.y=1-travel*.72;
    wheel.shockRod.position.y=.62+travel*.72;
    if(wheel.front)wheel.pivot.rotation.y=steer*.38;
+   wheel.mudflap.rotation.x=THREE.MathUtils.damp(wheel.mudflap.rotation.x,THREE.MathUtils.clamp(-speed*.018,-.32,.32),10,dt);
    wheel.phase+=speed*dt/.48;
    for(const part of wheel.pivot.children)part.rotation.x=wheel.phase+(part.userData.rotationOffsetX??0);
   }
