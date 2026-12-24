@@ -21,7 +21,7 @@ export function createDrivingState(){
  return {speed:0,steer:0,heading:0,x:0,z:0,pitch:0,roll:0,ground:0,surface:"DRY"};
 }
 
-export function stepVehicle(state,input,dt,heightAt){
+export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  const directionX=Math.sin(state.heading);
  const directionZ=Math.cos(state.heading);
  const sample=1.8;
@@ -39,14 +39,14 @@ export function stepVehicle(state,input,dt,heightAt){
  const baseTraction=clamp(1-Math.abs(slopeForward)*.48,.42,1);
  const traction=baseTraction*(mud?.68:1);
  const engineAcceleration=throttle*(input.reverse?7.5:10.5)*traction;
- const drag=state.speed*(Math.abs(state.speed)>.2?(mud?1.12:.72):2.2);
+ const drag=state.speed*(Math.abs(state.speed)>.2?(mud?1.12:rockContact?.94:.72):2.2);
  state.speed+=(engineAcceleration+gravityAlongSlope-drag)*dt;
  state.speed=clamp(state.speed,mud?-4.1:-5.5,mud?12.5:17);
  if(!throttle&&Math.abs(state.speed)<.16)state.speed=0;
  const steerTarget=(input.left?1:0)-(input.right?1:0);
  state.steer=lerp(state.steer,steerTarget,Math.min(1,dt*(mud?3.7:5)));
  const speedFactor=clamp(Math.abs(state.speed)/5,0,1);
- const steeringGrip=mud?.78:1;
+ const steeringGrip=mud?.78:rockContact?.9:1;
  state.heading+=state.steer*speedFactor*(state.speed>=0?1:-1)*dt*1.35*steeringGrip;
  state.x+=Math.sin(state.heading)*state.speed*dt;
  state.z+=Math.cos(state.heading)*state.speed*dt;
