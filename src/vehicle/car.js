@@ -111,7 +111,7 @@ export function createCar(){
   }
   root.userData.setDoorsOpen=open=>{doorsOpen=!!open;};
   root.userData.updateDoors=dt=>{
-   const target=doorsOpen?.78:0;
+   const target=doorsOpen ? 0.78 : 0;
    for(const item of doorPivots){
     const angle=-item.side*target;
     item.pivot.rotation.y=THREE.MathUtils.damp(item.pivot.rotation.y,angle,5.5,dt);
