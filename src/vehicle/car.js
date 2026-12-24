@@ -195,6 +195,27 @@ export function createCar(){
   hoodPivot.rotation.x=hoodOpen?-1.02:0;
  };
  buildBody();
+ // Fine, deterministic body scuffs become visible as the vehicle wears.
+ const damageMaterial=new THREE.LineBasicMaterial({color:0x34352f,transparent:true,opacity:0,depthWrite:false});
+ const damagePositions=[];
+ let damageSeed=4817;
+ const damageRandom=()=>{damageSeed^=damageSeed<<13;damageSeed^=damageSeed>>>17;damageSeed^=damageSeed<<5;return(damageSeed>>>0)/4294967296;};
+ for(const side of [-1,1]){
+  for(let i=0;i<22;i++){
+   const z=-1.72+damageRandom()*2.95,y=.88+damageRandom()*.42;
+   const length=.045+damageRandom()*.17,dy=(damageRandom()-.5)*.055;
+   const x=side*1.091;
+   damagePositions.push(x,y,z,x+side*.001,y+dy,z+length);
+  }
+ }
+ for(let i=0;i<10;i++){
+  const x=-.72+damageRandom()*1.44,z=.88+damageRandom()*.72;
+  damagePositions.push(x,1.565,z,x+(damageRandom()-.5)*.12,1.567,z+.08+damageRandom()*.13);
+ }
+ const damageGeometry=new THREE.BufferGeometry();
+ damageGeometry.setAttribute("position",new THREE.Float32BufferAttribute(damagePositions,3));
+ const damageLines=new THREE.LineSegments(damageGeometry,damageMaterial);
+ damageLines.frustumCulled=false;bodyRig.add(damageLines);
  const mudVisual=new THREE.Group();bodyRig.add(mudVisual);
  const mudVisualMat=new THREE.MeshStandardMaterial({color:0x352b1d,roughness:1,transparent:true,opacity:0,depthWrite:false});
  const mudBlobGeo=new THREE.SphereGeometry(1,8,6);
@@ -253,6 +274,7 @@ export function createCar(){
   bodyMat.clearcoat=THREE.MathUtils.lerp(.58,.24,wear);
   conditionWarningMaterial.emissiveIntensity=weakest<65?1.8:weakest<85?.48:.04;
   conditionWarningMaterial.color.setHex(weakest<65?0xff3525:0xffb52e);
+  damageMaterial.opacity=wear*.62;
   const tyreWear=THREE.MathUtils.clamp((100-tyres)/100,0,1);
   suspensionSag=(1-THREE.MathUtils.clamp(suspension/100,0,1))*.12;
   for(const wheel of wheels){wheel.tread.scale.setScalar(1-tyreWear*.12);for(const lug of wheel.lugs)lug.scale.setScalar(1-tyreWear*.22);wheel.pivot.rotation.z=Math.sign(wheel.pivot.position.x)*(1-suspension/100)*.035;}
