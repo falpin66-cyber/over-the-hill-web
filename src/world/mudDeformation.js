@@ -66,7 +66,7 @@ export function createMudDeformation(scene,heightAt){
     const x=p.x+nx*offsets[k],z=p.z+nz*offsets[k];
     const index=(r*across+k)*3;
     pos[index]=x;
-    pos[index+1]=heightAt(x,z)+profile[k];
+    pos[index+1]=heightAt(x,z)+profile[k]*(1+(p.slip||0)*.85);
     pos[index+2]=z;
    }
   }
@@ -76,7 +76,8 @@ export function createMudDeformation(scene,heightAt){
   track.geometry.computeBoundingSphere();
  }
  let stampTimer=0;
- function update(dt,x,z,heading,speed){
+ function update(dt,x,z,heading,speed,tireSlip=0,steer=0){
+  const slip=Math.max(0,Math.min(1,Number(tireSlip)||0));
   stampTimer-=dt;
   const c=Math.cos(heading),s=Math.sin(heading);
   const wheelPoints=[[-.88,-1.25],[.88,-1.25],[-.88,1.25],[.88,1.25]];
@@ -84,16 +85,17 @@ export function createMudDeformation(scene,heightAt){
    const [lx,lz]=wheelPoints[i];
    const wx=x+lx*c+lz*s,wz=z-lx*s+lz*c;
    const track=tracks[i];
-   if(Math.abs(speed)<1.2||!inMud(wx,wz)){
+   if((Math.abs(speed)<1.2&&!(slip>.48&&Math.abs(speed)>.42))||!inMud(wx,wz)){
     track.last=null;
     continue;
    }
    if(stampTimer>0)continue;
    if(track.last){
     const dx=wx-track.last.x,dz=wz-track.last.z;
-    if(Math.hypot(dx,dz)<spacing)continue;
+    if(Math.hypot(dx,dz)<spacing*(1-slip*.28))continue;
    }
-   track.samples.push({x:wx,z:wz,heading});
+   const lateral=steer*slip*.24;
+   track.samples.push({x:wx+Math.cos(heading)*lateral,z:wz-Math.sin(heading)*lateral,heading,slip});
    if(track.samples.length>rows)track.samples.shift();
    track.last={x:wx,z:wz};
    rebuild(track);
