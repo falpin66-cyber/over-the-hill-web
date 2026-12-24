@@ -173,6 +173,18 @@ function setGarageOpen(open){garagePanel.hidden=!open;garageToggle.setAttribute(
 garageToggle?.addEventListener("click",()=>setGarageOpen(garagePanel.hidden));
 document.querySelector("#garage-close")?.addEventListener("click",()=>setGarageOpen(false));
 serviceButton?.addEventListener("click",()=>{const cost=conditionState.repairCost;if(cost===0){garageFeedback.textContent="Kendaraan sudah dalam kondisi prima.";return;}if(!exploration.spendCredits(cost)){garageFeedback.textContent="Kredit tidak cukup untuk servis. Dibutuhkan "+cost+" Field Credits.";return;}const result=vehicleCondition.repair();engineThermal.reset();engineThermalState=engineThermal.update(0,0,0,"DRY");conditionState=vehicleCondition.update(0,driving.speed,driving.surface,driving.pitch,driving.roll);driving.vehicleCondition=1;garageFeedback.textContent=result.message+" · "+cost+" CREDITS";refreshGarageShop();});
+document.querySelectorAll("[data-repair]").forEach(button=>button.addEventListener("click",()=>{
+ const part=button.dataset.repair,rates={engine:8,tyres:5,suspension:6};
+ const value=conditionState[part],cost=Math.ceil((100-value)*rates[part]);
+ if(cost===0){garageFeedback.textContent=part.toUpperCase()+" sudah dalam kondisi prima.";return;}
+ if(!exploration.spendCredits(cost)){garageFeedback.textContent="Field Credits belum cukup. Butuh "+cost+" credits.";return;}
+ const result=vehicleCondition.repairPart(part);
+ conditionState=vehicleCondition.update(0,driving.speed,driving.surface,driving.pitch,driving.roll);
+ car.userData.updateConditionVisual(conditionState.engine,conditionState.tyres,conditionState.suspension);
+ driving.vehicleCondition=conditionState.value/100;driving.engineHealth=conditionState.engine/100;driving.tireHealth=conditionState.tyres/100;driving.suspensionHealth=conditionState.suspension/100;
+ if(part==="engine")engineThermal.reset();
+ garageFeedback.textContent=result.message+" · "+cost+" CREDITS";refreshGarageShop();
+}));
 document.querySelectorAll("[data-shop-mod]").forEach(button=>button.addEventListener("click",()=>{
  const key=button.dataset.shopMod,value=button.dataset.value,id=key+":"+value,cost=Number(button.dataset.cost)||0;
  if(!ownedUpgrades[id]){
