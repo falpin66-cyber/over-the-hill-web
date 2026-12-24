@@ -18,7 +18,7 @@ function makeGroundTexture(){
  ];
  for(const [color,alpha,count] of layers){
   ctx.globalAlpha=alpha;ctx.fillStyle=color;
-  for(let i=0;i<count*1800;i++){
+  for(let i=0;i<count*250;i++){
    const x=Math.random()*size,y=Math.random()*size,r=.5+Math.random()*5;
    ctx.beginPath();ctx.ellipse(x,y,r,r*(.35+Math.random()),Math.random()*Math.PI,0,Math.PI*2);ctx.fill();
   }
