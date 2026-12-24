@@ -495,11 +495,18 @@ export function createCar(){
   if(key==="engineStage")root.userData.engineStage=THREE.MathUtils.clamp(Number(value)||1,1,4);
   root.userData.modifications={...(root.userData.modifications??{}),[key]:value};
  };
- const headlightLens=new THREE.MeshStandardMaterial({color:0xd9e8e5,emissive:0xffffff,emissiveIntensity:.08,roughness:.22});
+ const headlightLens=new THREE.MeshPhysicalMaterial({color:0xd9e8e5,emissive:0xffffff,emissiveIntensity:.08,roughness:.16,clearcoat:1,clearcoatRoughness:.04});
+ const headlightBezelMat=new THREE.MeshStandardMaterial({color:0x171d1c,metalness:.72,roughness:.3});
+ const headlightRingMat=new THREE.MeshStandardMaterial({color:0xd8e7d9,emissive:0xb9d9c5,emissiveIntensity:.035,metalness:.25,roughness:.28});
+ const headlightRings=[];
  const headlightLights=[];
  for(const x of [-.68,.68]){
   const lens=new THREE.Mesh(new THREE.SphereGeometry(.115,12,8),headlightLens);
   lens.position.set(x,1.43,1.79);bodyRig.add(lens);
+  const bezel=new THREE.Mesh(new THREE.TorusGeometry(.132,.018,8,28),headlightBezelMat);
+  bezel.position.set(x,1.43,1.89);bodyRig.add(bezel);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.108,.009,6,28),headlightRingMat);
+  ring.position.set(x,1.43,1.902);bodyRig.add(ring);headlightRings.push(ring);
   const target=new THREE.Object3D();target.position.set(x*.9,1.05,25);root.add(target);
   const lamp=new THREE.SpotLight(0xe4f0ff,0,34,.43,.48,1.35);
   lamp.position.set(x,1.42,1.78);lamp.target=target;lamp.castShadow=false;root.add(lamp);
@@ -509,6 +516,7 @@ export function createCar(){
   const amount=THREE.MathUtils.clamp(nightFactor,0,1);
   for(const lamp of headlightLights)lamp.intensity=amount*8.5;
   headlightLens.emissiveIntensity=.08+amount*1.6;
+  headlightRingMat.emissiveIntensity=.035+amount*1.35;
  };
  root.userData.applyModification("tire","standard");
  return root;
