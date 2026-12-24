@@ -10,3 +10,5 @@
 .garage-note{display:block;color:#aeb8a7;font-size:9px;line-height:1.5;margin-top:8px;max-width:290px}
 
 .inspect-toggle{position:absolute;top:76px;right:112px;pointer-events:auto;border:1px solid #e8dfc66b;border-radius:5px;padding:10px 13px;background:#34483ddd;color:#f5edda;font:800 10px "DM Sans",sans-serif;letter-spacing:1.2px}.inspect-toggle[aria-pressed="true"]{background:#b56d3c;border-color:#f1c18b;color:#fff}@media(max-width:600px){.inspect-toggle{top:72px;right:105px;padding:9px 9px;font-size:8px;letter-spacing:.7px}}
+
+.inspect-hint{position:absolute;top:121px;right:22px;padding:8px 11px;background:#17221dcc;border:1px solid #e8dfc64b;border-radius:4px;color:#f2e8d2;font:700 9px "DM Sans",sans-serif;letter-spacing:1px;pointer-events:none}.inspect-hint[hidden]{display:none}@media(max-width:600px){.inspect-hint{top:112px;right:14px;font-size:8px;padding:7px 9px}}
