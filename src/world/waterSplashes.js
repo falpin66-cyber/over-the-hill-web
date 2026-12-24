@@ -48,36 +48,38 @@ export function createWaterSplashes(scene,heightAt){
   }
   return false;
  }
- function emit(x,z,heading,speed,wheelIndex){
-  const count=3+Math.min(3,Math.floor(Math.abs(speed)*.16));
+ function emit(x,z,heading,speed,wheelIndex,slip=0){
+  const intensity=Math.max(0,Math.min(1,slip));
+  const count=3+Math.min(3,Math.floor(Math.abs(speed)*.16))+Math.round(intensity*3);
   for(let n=0;n<count;n++){
    const p=particles[cursor];
    cursor=(cursor+1)%capacity;
    const angle=random01((cursor+1)*73+wheelIndex*997)*Math.PI*2;
-   const spread=.45+random01(cursor*31+17)*.75;
+   const spread=.45+random01(cursor*31+17)*.75+intensity*.5;
    const backward=speed>=0?-1:1;
    p.active=true;p.life=p.maxLife=.42+random01(cursor*19+5)*.48;
    p.x=x;p.y=heightAt(x,z)+.16;p.z=z;
    p.vx=Math.cos(angle)*spread+Math.sin(heading)*speed*.13*backward;
    p.vz=Math.sin(angle)*spread-Math.cos(heading)*speed*.13*backward;
-   p.vy=1.5+random01(cursor*23+9)*2.4+Math.min(Math.abs(speed)*.035,.7);
-   p.size=.55+random01(cursor*37+3)*.9;
+   p.vy=1.5+random01(cursor*23+9)*2.4+Math.min(Math.abs(speed)*.035,.7)+intensity*1.15;
+   p.size=.55+random01(cursor*37+3)*.9+intensity*.22;
   }
  }
- function update(dt,x,z,heading,speed){
+ function update(dt,x,z,heading,speed,tireSlip=0){
+  const slip=Math.max(0,Math.min(1,Number(tireSlip)||0));
   const c=Math.cos(heading),s=Math.sin(heading);
   const wheelPoints=[
    [-1.08,-1.25],[1.08,-1.25],[-1.08,1.25],[1.08,1.25]
   ];
-  if(Math.abs(speed)>2.2){
+  if(Math.abs(speed)>1.8||(slip>.55&&Math.abs(speed)>1.1)){
    for(let i=0;i<wheelPoints.length;i++){
     const [lx,lz]=wheelPoints[i];
     const wx=x+lx*c+lz*s,wz=z-lx*s+lz*c;
     if(inWater(wx,wz)){
-     accumulators[i]+=dt*(3.5+Math.min(Math.abs(speed)*.16,4));
+     accumulators[i]+=dt*(3.5+Math.min(Math.abs(speed)*.16,4)+slip*2.2);
      if(accumulators[i]>=1){
       accumulators[i]-=1;
-      emit(wx,wz,heading,speed,i);
+      emit(wx,wz,heading,speed,i,slip);
      }
     }else accumulators[i]=0;
    }
