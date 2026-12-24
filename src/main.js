@@ -61,16 +61,17 @@ car.position.set(0,heightAt(0,0),0);
 scene.add(car);
 const controls=createControls();
 const driving=createDrivingState();
-driving.engineStage=Number(garageMods.engineStage)||1;
-car.userData.applyModification("engineStage",driving.engineStage);
 const audio=createAudio();
 const winch=createWinch(scene,heightAt);
 const winchButton=document.querySelector("#winch-button");
 const garageToggle=document.querySelector("#garage-toggle");
 const garagePanel=document.querySelector("#garage-panel");
 const garageFeedback=document.querySelector("#garage-feedback");
-const garageMods=JSON.parse(localStorage.getItem("oth-garage-mods")||"{}");
+let garageMods={};
+try{garageMods=JSON.parse(localStorage.getItem("oth-garage-mods")||"{}")||{};}catch{garageMods={};}
+driving.engineStage=Number(garageMods.engineStage)||1;
 for(const [key,value] of Object.entries(garageMods))car.userData.applyModification(key,value);
+car.userData.applyModification("engineStage",driving.engineStage);
 function setGarageOpen(open){garagePanel.hidden=!open;garageToggle.setAttribute("aria-expanded",String(open));}
 garageToggle?.addEventListener("click",()=>setGarageOpen(garagePanel.hidden));
 document.querySelector("#garage-close")?.addEventListener("click",()=>setGarageOpen(false));
