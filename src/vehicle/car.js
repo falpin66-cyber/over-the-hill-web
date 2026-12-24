@@ -189,6 +189,8 @@ export function createCar(){
  const mudVisual=new THREE.Group();bodyRig.add(mudVisual);
  const mudVisualMat=new THREE.MeshStandardMaterial({color:0x352b1d,roughness:1,transparent:true,opacity:0,depthWrite:false});
  const mudBlobGeo=new THREE.SphereGeometry(1,8,6);
+ const wheelMudMat=new THREE.MeshStandardMaterial({color:0x443521,roughness:1,transparent:true,opacity:0,depthWrite:false});
+ const wheelMudGeo=new THREE.IcosahedronGeometry(1,1);
  for(let i=0;i<34;i++){
   const side=i%2===0?1:-1,front=(i%7===0),mesh=new THREE.Mesh(mudBlobGeo,mudVisualMat);
   const z=-1.72+(i%9)*.42,y=.48+((i*7)%6)*.105;
@@ -203,6 +205,7 @@ export function createCar(){
   if(surface==="MUD"&&moving>.12)mudAccumulation=Math.min(1,mudAccumulation+dt*(.035+moving*.055));
   else if(weather==="RAIN")mudAccumulation=Math.max(0,mudAccumulation-dt*.008);
   mudVisualMat.opacity=mudAccumulation*.72;
+  wheelMudMat.opacity=mudAccumulation*.82;
  };
  let bodyWetness=0;
  root.userData.updateSurfaceAppearance=(dt,weather,surface)=>{
@@ -246,6 +249,17 @@ export function createCar(){
   const pivot=new THREE.Group();pivot.position.set(x*1.08,.55,z);
   const tire=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.32,24),dark);
   tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);
+  const mudBlobs=[];
+  for(const side of [-1,1])for(let i=0;i<9;i++){
+   const angle=(i/9)*Math.PI*2+(side>0?.12:0);
+   const blob=new THREE.Mesh(wheelMudGeo,wheelMudMat);
+   const radius=.465+((i*7)%4)*.008;
+   blob.position.set(side*.166,Math.sin(angle)*radius,Math.cos(angle)*radius);
+   const size=.035+((i*5)%4)*.012;
+   blob.scale.set(size*.7,size,size*(.8+((i*3)%3)*.2));
+   blob.userData={angle,side,radiusFactor:radius/.48};
+   blob.castShadow=true;pivot.add(blob);mudBlobs.push(blob);
+  }
   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.335,16),wheelMetal);
   hub.rotation.z=Math.PI/2;pivot.add(hub);
   const tread=new THREE.Mesh(new THREE.TorusGeometry(.435,.045,5,24),dark);
@@ -280,7 +294,7 @@ export function createCar(){
   shockBody.position.set(x*.78,.83,z);root.add(shockBody);
   const shockRod=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.28,8),wheelMetal);
   shockRod.position.set(x*.78,.62,z);root.add(shockRod);
-  wheels.push({pivot,tire,hub,tread,spring,shockBody,shockRod,beadRings,rimBolts,baseY:.55,phase:0,velocity:0,compression:0,front:z>0,lugs:[]});
+  wheels.push({pivot,tire,hub,tread,spring,shockBody,shockRod,beadRings,rimBolts,mudBlobs,baseY:.55,phase:0,velocity:0,compression:0,front:z>0,lugs:[]});
  }
  // Visible 4x4 underbody: axles, differentials, prop shaft and protective plates.
  const underbody=new THREE.Group();root.add(underbody);
@@ -425,6 +439,10 @@ export function createCar(){
      block.position.set(0,Math.sin(a)*(cfg.radius-.012),Math.cos(a)*(cfg.radius-.012));
      block.rotation.x=-a;block.userData.rotationOffsetX=-a;block.castShadow=true;block.receiveShadow=true;
      wheel.pivot.add(block);wheel.lugs.push(block);
+    }
+    for(const blob of wheel.mudBlobs){
+     const a=blob.userData.angle,r=cfg.radius*blob.userData.radiusFactor;
+     blob.position.set(blob.userData.side*(cfg.width*.5+.006),Math.sin(a)*r,Math.cos(a)*r);
     }
     for(const ring of wheel.beadRings)ring.position.x=Math.sign(ring.position.x)*(cfg.width*.5+.012);
     for(const bolt of wheel.rimBolts)bolt.position.x=Math.sign(bolt.position.x)*(cfg.width*.5+.033);
