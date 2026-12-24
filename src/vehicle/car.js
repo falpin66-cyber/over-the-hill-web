@@ -538,8 +538,8 @@ export function createCar(){
   headlightLens.emissiveIntensity=.08+amount*1.6;
   headlightRingMat.emissiveIntensity=.035+amount*1.35;
  };
- root.userData.updateRearLights=(reverseInput=false,speed=0,nightFactor=0)=>{
-  const braking=!!reverseInput&&speed>.15;
+ root.userData.updateRearLights=(reverseInput=false,speed=0,nightFactor=0,brakeInput=false)=>{
+  const braking=!!brakeInput||(!!reverseInput&&speed>.15);
   const reversing=!!reverseInput&&speed<=.15;
   rearBrakeMaterial.emissive.setHex(braking?0xff1608:0x3c100b);
   rearBrakeMaterial.emissiveIntensity=braking?2.1:.18+THREE.MathUtils.clamp(nightFactor,0,1)*.72;
