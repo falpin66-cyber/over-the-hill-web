@@ -73,7 +73,8 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  const stageTopSpeed=[17,18.5,20.5,23][stage-1]*(.82+.18*engineHealthValue)*(lowRange?.48:1);
  state.speed=clamp(state.speed,mud?-4.1*(lowRange?1:1):-5.5,mud?stageTopSpeed*.74:stageTopSpeed);
  if(input.brake)state.speed=Math.sign(state.speed)*Math.max(0,Math.abs(state.speed)-22*dt);
- if(input.hillDescent&&gravityAlongSlope>0&&state.speed>0){const crawlSpeed=lowRange?3.8:5.2;if(state.speed>crawlSpeed)state.speed=Math.max(crawlSpeed,state.speed-13*dt);}
+ state.hillDescentBraking=false;
+ if(input.hillDescent&&gravityAlongSlope>0&&state.speed>0){const crawlSpeed=lowRange?3.8:5.2;if(state.speed>crawlSpeed){state.speed=Math.max(crawlSpeed,state.speed-13*dt);state.hillDescentBraking=true;}}
  if(!throttle&&Math.abs(state.speed)<.16)state.speed=0;
  const steerTarget=(input.left?1:0)-(input.right?1:0);
  const speedFactor=clamp(Math.abs(state.speed)/5,0,1);
