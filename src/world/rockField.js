@@ -30,3 +30,30 @@ export function sampleRockSurface(x,z,heightAt,rocks){
  }
  return surface;
 }
+
+export function createRockSampler(rocks,heightAt){
+ const cellSize=20,grid=new Map();
+ for(const rock of rocks){
+  const key=`${Math.floor(rock.x/cellSize)},${Math.floor(rock.z/cellSize)}`;
+  if(!grid.has(key))grid.set(key,[]);
+  grid.get(key).push(rock);
+ }
+ return (x,z)=>{
+  let surface=heightAt(x,z);
+  const cx=Math.floor(x/cellSize),cz=Math.floor(z/cellSize);
+  for(let ox=-1;ox<=1;ox++)for(let oz=-1;oz<=1;oz++){
+   const nearby=grid.get(`${cx+ox},${cz+oz}`);
+   if(!nearby)continue;
+   for(const rock of nearby){
+    const dx=x-rock.x,dz=z-rock.z;
+    const c=Math.cos(rock.yaw),s=Math.sin(rock.yaw);
+    const lx=dx*c-dz*s,lz=dx*s+dz*c;
+    const nx=lx/rock.sx,nz=lz/rock.sz,radius=nx*nx+nz*nz;
+    if(radius>=1)continue;
+    const top=heightAt(rock.x,rock.z)+rock.scale*.45+rock.sy*Math.sqrt(1-radius);
+    if(top>surface)surface=top;
+   }
+  }
+  return surface;
+ };
+}
