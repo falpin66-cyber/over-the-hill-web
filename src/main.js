@@ -73,7 +73,8 @@ addEventListener("resize",resize);
 function frame(now){
  const dt=Math.min((now-previous)/1000,.04);
  previous=now;
- vegetation.update(dt,driving.x,driving.z,driving.speed);\n const timeState=dayNight.update(dt);
+ vegetation.update(dt,driving.x,driving.z,driving.speed);
+ const timeState=dayNight.update(dt);
  const weatherLabel=weather.update(dt,driving.x,driving.z,timeState);
  car.userData.updateHeadlights(timeState.nightFactor);
  const ground=stepVehicle(driving,controls,dt,heightAt,surfaceAt);
