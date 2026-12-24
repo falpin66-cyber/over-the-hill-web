@@ -45,11 +45,13 @@ export function stepVehicle(state,input,dt,heightAt,surfaceAt=heightAt){
  const baseTraction=clamp(1-Math.abs(slopeForward)*.48,.42,1);
  const drivetrain=state.drivetrain||"4wd";
  const driveGrip=drivetrain==="2wd"?(mud?.52:rockContact?.72:.88):drivetrain==="4lo"?1.18:1;
- const traction=baseTraction*(mud?.68:rockContact?.84:1)*driveGrip;
+ const conditionGrip=.72+Math.max(0,Math.min(1,Number(state.vehicleCondition??1)))*.28;
+ const traction=baseTraction*(mud?.68:rockContact?.84:1)*driveGrip*conditionGrip;
  const stage=Math.max(1,Math.min(4,Number(state.engineStage)||1));
  const stagePower=[1,1.12,1.27,1.43][stage-1];
  const lowRange=drivetrain==="4lo";
- const engineAcceleration=throttle*(input.reverse?7.5:10.5)*traction*stagePower*(lowRange?1.32:1);
+ const engineHealth=.78+Math.max(0,Math.min(1,Number(state.vehicleCondition??1)))*.22;
+ const engineAcceleration=throttle*(input.reverse?7.5:10.5)*traction*stagePower*engineHealth*(lowRange?1.32:1);
  const drag=state.speed*(Math.abs(state.speed)>.2?(mud?1.12:rockContact?.94:.72):2.2);
  state.speed+=(engineAcceleration+gravityAlongSlope-drag)*dt;
  const stageTopSpeed=[17,18.5,20.5,23][stage-1]*(lowRange?.48:1);
