@@ -28,6 +28,7 @@ import {createDiscoverySystem} from "./systems/discovery.js";
 import {createMinimap} from "./systems/minimap.js";
 import {createVehicleCondition} from "./systems/vehicleCondition.js";
 import {createContractSystem} from "./systems/contracts.js";
+import {createEngineThermalSystem} from "./systems/engineThermal.js";
 
 const canvas=document.querySelector("#game-canvas");
 const loading=document.querySelector("#loading-screen");
@@ -102,6 +103,8 @@ scene.add(car);
 const controls=createControls();
 const driving=createDrivingState();
 const vehicleCondition=createVehicleCondition();
+const engineThermal=createEngineThermalSystem();
+let engineThermalState={temperature:78,overheatFactor:1,warning:false,critical:false};
 let conditionState=vehicleCondition.update(0,0,"DRY",0,0);
 driving.vehicleCondition=conditionState.value/100;
  driving.engineHealth=conditionState.engine/100;driving.tireHealth=conditionState.tyres/100;driving.suspensionHealth=conditionState.suspension/100;
@@ -167,7 +170,7 @@ car.userData.applyModification("engineStage",driving.engineStage);
 function setGarageOpen(open){garagePanel.hidden=!open;garageToggle.setAttribute("aria-expanded",String(open));}
 garageToggle?.addEventListener("click",()=>setGarageOpen(garagePanel.hidden));
 document.querySelector("#garage-close")?.addEventListener("click",()=>setGarageOpen(false));
-serviceButton?.addEventListener("click",()=>{const cost=conditionState.repairCost;if(cost===0){garageFeedback.textContent="Kendaraan sudah dalam kondisi prima.";return;}if(!exploration.spendCredits(cost)){garageFeedback.textContent="Kredit tidak cukup untuk servis. Dibutuhkan "+cost+" Field Credits.";return;}const result=vehicleCondition.repair();conditionState=vehicleCondition.update(0,driving.speed,driving.surface,driving.pitch,driving.roll);driving.vehicleCondition=1;garageFeedback.textContent=result.message+" · "+cost+" CREDITS";refreshGarageShop();});
+serviceButton?.addEventListener("click",()=>{const cost=conditionState.repairCost;if(cost===0){garageFeedback.textContent="Kendaraan sudah dalam kondisi prima.";return;}if(!exploration.spendCredits(cost)){garageFeedback.textContent="Kredit tidak cukup untuk servis. Dibutuhkan "+cost+" Field Credits.";return;}const result=vehicleCondition.repair();engineThermal.reset();engineThermalState=engineThermal.update(0,0,0,"DRY");conditionState=vehicleCondition.update(0,driving.speed,driving.surface,driving.pitch,driving.roll);driving.vehicleCondition=1;garageFeedback.textContent=result.message+" · "+cost+" CREDITS";refreshGarageShop();});
 document.querySelectorAll("[data-shop-mod]").forEach(button=>button.addEventListener("click",()=>{
  const key=button.dataset.shopMod,value=button.dataset.value,id=key+":"+value,cost=Number(button.dataset.cost)||0;
  if(!ownedUpgrades[id]){
@@ -261,6 +264,8 @@ function frame(now){
  car.userData.updateConditionVisual(conditionState.engine,conditionState.tyres,conditionState.suspension);
  driving.vehicleCondition=conditionState.value/100;
  driving.engineHealth=conditionState.engine/100;driving.tireHealth=conditionState.tyres/100;driving.suspensionHealth=conditionState.suspension/100;
+ engineThermalState=engineThermal.update(dt,controls.forward||controls.reverse?1:0,driving.speed,driving.surface,driving.drivetrain,weatherLabel,Math.max(0,driving.pitch));
+ driving.engineTemperature=engineThermalState.temperature;driving.overheatFactor=engineThermalState.overheatFactor;
  const ground=stepVehicle(driving,controls,dt,heightAt,surfaceAt);
  car.userData.updateSteering(driving.steer,dt);
  winch.update(driving,{y:ground},dt);
@@ -290,7 +295,7 @@ function frame(now){
  if(statusTimer<=0){
   status.textContent=`EXPLORER · ${Math.round(Math.abs(driving.speed)*3.6)} KM/H`;
   const slope=Math.abs(driving.pitch)*57.2958;
-  terrainStatus.textContent=(driving.drivetrain||"4wd").toUpperCase()+(driving.differentialLock&&driving.drivetrain!=="2wd"?" · DIFF LOCK":"")+(controls.hillDescent?" · HDC ON":"")+(winch.active?" · WINCH "+Math.round((driving.winchTension||0)*100)+"%":"")+" · "+(driving.surface==="MUD"?"MUD · LOW TRACTION":driving.surface==="ROCK"?"ROCKY · SUSPENSION ACTIVE":slope>18?"STEEP GRADE":slope>8?"ROUGH TERRAIN":"ALL-TERRAIN");
+  terrainStatus.textContent=(driving.drivetrain||"4wd").toUpperCase()+(driving.differentialLock&&driving.drivetrain!=="2wd"?" · DIFF LOCK":"")+(controls.hillDescent?" · HDC ON":"")+(winch.active?" · WINCH "+Math.round((driving.winchTension||0)*100)+"%":"")+(engineThermalState.warning?" · ENGINE HOT":"")+" · "+(driving.surface==="MUD"?"MUD · LOW TRACTION":driving.surface==="ROCK"?"ROCKY · SUSPENSION ACTIVE":slope>18?"STEEP GRADE":slope>8?"ROUGH TERRAIN":"ALL-TERRAIN");
   weatherStatus.textContent=weatherLabel;
   if(qualityStatus)qualityStatus.textContent=(graphicsQuality==="auto"?"AUTO":graphicsQuality.toUpperCase())+" · "+adaptivePixelRatio.toFixed(2)+"×";
   const timeStatus=document.querySelector("#time-status");
@@ -314,7 +319,7 @@ function frame(now){
   if(contractProgress)contractProgress.textContent="CONTRACT "+contractState.completed+" / "+contractState.total;
   if(discoveryStatus)discoveryStatus.textContent="LANDMARKS "+discoveryState.total+" / "+discoveryState.available+(discoveryState.message?" · "+discoveryState.message:"");
   if(conditionReadout)conditionReadout.textContent="VEHICLE "+conditionState.value+"%";
-  if(componentReadout)componentReadout.textContent="ENGINE "+conditionState.engine+"% · TYRES "+conditionState.tyres+"% · SUSPENSION "+conditionState.suspension+"% · "+(driving.tireSlip>.25?"WHEEL SLIP "+Math.round(driving.tireSlip*100)+"%":"TRACTION STABLE");
+  if(componentReadout)componentReadout.textContent="ENGINE "+conditionState.engine+"% · TYRES "+conditionState.tyres+"% · SUSPENSION "+conditionState.suspension+"% · "+(driving.tireSlip>.25?"WHEEL SLIP "+Math.round(driving.tireSlip*100)+"%":"TRACTION STABLE")+" · COOLANT "+engineThermalState.temperature+"°C"+(engineThermalState.critical?" · OVERHEAT · POWER LIMITED":engineThermalState.warning?" · ENGINE HOT":"");
   if(conditionFill)conditionFill.style.width=conditionState.value+"%";
   if(serviceButton){serviceButton.disabled=conditionState.value>=100;serviceButton.textContent=conditionState.value>=100?"VEHICLE HEALTH · 100%":"SERVICE & REPAIR · "+conditionState.repairCost+" CREDITS";}
   minimap.update(driving.x,driving.z,driving.heading,expeditionState.current-1,expeditionState.finished);
