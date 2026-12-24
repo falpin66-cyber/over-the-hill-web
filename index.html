@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#17221d" />
+    <meta name="description" content="A 3D off-road exploration adventure." />
+    <title>Over the Hill — Off-road Explorer</title>
+  </head>
+  <body>
+    <main id="game-root">
+      <canvas id="game-canvas" aria-label="3D off-road game world"></canvas>
+      <section id="loading-screen" class="loading-screen"><div class="loading-mark">OTH</div><p>Preparing the wilderness…</p></section>
+      <section id="hud" class="hud" aria-live="polite">
+        <div class="hud-brand">OVER THE HILL <span>FIELD TEST</span></div>
+        <div class="hud-help">WASD / ARROWS · DRIVE</div>
+        <div class="hud-status" id="vehicle-status">EXPLORER · READY</div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
