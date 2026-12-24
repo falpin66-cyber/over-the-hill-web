@@ -5,7 +5,7 @@ export function createCar(){
  root.userData.bodyRig=bodyRig;
  const bodyMat=new THREE.MeshStandardMaterial({color:0x9d4f32,metalness:.18,roughness:.48});
  const dark=new THREE.MeshStandardMaterial({color:0x202827,roughness:.8});
- const glass=new THREE.MeshStandardMaterial({color:0x344b50,metalness:.25,roughness:.25});
+ const glass=new THREE.MeshStandardMaterial({color:0x52676a,metalness:.18,roughness:.2,transparent:true,opacity:.34,depthWrite:false});
  const bodyParts=new THREE.Group();bodyRig.add(bodyParts);
  const buildBody=(model="trailSUV")=>{
   bodyParts.traverse(object=>{if(object.isMesh){object.geometry?.dispose();if(object.material&&!([bodyMat,dark,glass].includes(object.material)))object.material.dispose();}});
@@ -26,6 +26,56 @@ export function createCar(){
    add(new THREE.BoxGeometry(2.15,.72,3.8),bodyMat,[0,1.05,0]);
    add(new THREE.BoxGeometry(1.72,.8,1.85),glass,[0,1.78,-.15]);
    add(new THREE.BoxGeometry(2.05,.18,1.15),bodyMat,[0,1.48,1.15]);
+  }
+  // Sculpted hood, cabin structure and readable interior details.
+  const interiorMat=new THREE.MeshStandardMaterial({color:0x171b1a,roughness:.92});
+  const seatMat=new THREE.MeshStandardMaterial({color:0x343936,roughness:.88});
+  const rubberMat=new THREE.MeshStandardMaterial({color:0x101514,roughness:.96});
+  const hoodMat=bodyMat;
+  add(new THREE.BoxGeometry(1.72,.12,1.12),hoodMat,[0,1.48,1.28]);
+  for(const x of [-.88,.88]){
+   add(new THREE.BoxGeometry(.12,.22,1.18),bodyMat,[x,1.43,1.28]);
+   add(new THREE.BoxGeometry(.075,.075,1.22),trimMat,[x*1.01,1.56,1.27]);
+  }
+  // Roof and metal window frames give the vehicle a complete silhouette.
+  add(new THREE.BoxGeometry(1.9,.13,1.78),bodyMat,[0,2.29,-.18]);
+  for(const x of [-.88,.88]){
+   add(new THREE.BoxGeometry(.095,.88,.11),bodyMat,[x,1.86,.72]);
+   add(new THREE.BoxGeometry(.095,.88,.11),bodyMat,[x,1.86,-1.08]);
+   add(new THREE.BoxGeometry(.075,.72,.075),trimMatPlaceholder,[x,1.82,.73]);
+   add(new THREE.BoxGeometry(.075,.72,.075),trimMatPlaceholder,[x,1.82,-1.08]);
+  }
+  add(new THREE.BoxGeometry(1.76,.075,.09),bodyMat,[0,1.48,.76]);
+  add(new THREE.BoxGeometry(1.78,.075,.09),bodyMat,[0,1.48,-1.12]);
+  // Dashboard, instrument binnacle, seats, console and steering wheel.
+  add(new THREE.BoxGeometry(1.62,.22,.28),interiorMat,[0,1.48,.48]);
+  add(new THREE.BoxGeometry(.5,.2,.08),rubberMat,[0,1.61,.42]);
+  add(new THREE.BoxGeometry(.3,.16,.08),trimMatPlaceholder,[0,1.62,.36]);
+  add(new THREE.BoxGeometry(.22,.35,.52),interiorMat,[0,1.23,-.02]);
+  for(const x of [-.43,.43]){
+   const seat=new THREE.Group();
+   const base=new THREE.Mesh(new THREE.BoxGeometry(.58,.16,.62),seatMat);
+   base.position.set(x,1.08,-.28);seat.add(base);
+   const back=new THREE.Mesh(new THREE.BoxGeometry(.58,.66,.16),seatMat);
+   back.position.set(x,1.43,-.52);back.rotation.x=-.08;seat.add(back);
+   const head=new THREE.Mesh(new THREE.BoxGeometry(.3,.18,.13),seatMat);
+   head.position.set(x,1.84,-.54);seat.add(head);
+   seat.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+   bodyParts.add(seat);
+  }
+  const steering=new THREE.Mesh(new THREE.TorusGeometry(.22,.025,8,24),rubberMat);
+  steering.position.set(-.43,1.62,.28);steering.rotation.y=Math.PI/2;steering.rotation.z=.12;bodyParts.add(steering);
+  add(new THREE.CylinderGeometry(.045,.045,.32,10),trimMatPlaceholder,[-.43,1.49,.28],[0,0,Math.PI/2]);
+  // Visible hood ribs, hinges and door handles add scale cues.
+  for(const x of [-.55,.55]){
+   add(new THREE.BoxGeometry(.045,.035,.78),trimMatPlaceholder,[x,1.56,1.29]);
+   add(new THREE.BoxGeometry(.16,.045,.045),rubberMat,[x,1.57,.79]);
+   add(new THREE.BoxGeometry(.18,.035,.045),trimMatPlaceholder,[x,1.34,-.38]);
+  }
+  // Rear cabin crossbar and interior roll protection.
+  for(const x of [-.78,.78]){
+   const bar=add(new THREE.CylinderGeometry(.035,.035,1.55,8),trimMatPlaceholder,[x,1.88,-.15]);
+   bar.rotation.z=Math.PI/2;
   }
   const grilleMat=new THREE.MeshStandardMaterial({color:0x171d1c,metalness:.48,roughness:.58});
   const trimMat=new THREE.MeshStandardMaterial({color:0x7d8981,metalness:.72,roughness:.3});
