@@ -253,6 +253,8 @@ export function createCar(){
   bodyMat.clearcoat=THREE.MathUtils.lerp(.58,.24,wear);
   conditionWarningMaterial.emissiveIntensity=weakest<65?1.8:weakest<85?.48:.04;
   conditionWarningMaterial.color.setHex(weakest<65?0xff3525:0xffb52e);
+  const tyreWear=THREE.MathUtils.clamp((100-tyres)/100,0,1);
+  for(const wheel of wheels){wheel.tread.scale.setScalar(1-tyreWear*.12);for(const lug of wheel.lugs)lug.scale.setScalar(1-tyreWear*.22);}
  };
  const wheelMetal=new THREE.MeshStandardMaterial({color:0x9a9b91,metalness:.7,roughness:.3});
  const blackRim=new THREE.MeshStandardMaterial({color:0x242a2a,metalness:.78,roughness:.28});
