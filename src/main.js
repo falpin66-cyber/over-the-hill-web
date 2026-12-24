@@ -119,6 +119,7 @@ function frame(now){
  mudSpray.update(dt,driving.x,driving.z,driving.heading,driving.speed);
  dust.update(dt,driving.x,driving.z,driving.heading,driving.speed,driving.surface,weatherLabel);
  dieselSmoke.update(dt,car.userData.dieselEnabled,controls.forward,driving.speed);
+ audio.update(driving.speed,controls.forward?1:0,driving.drivetrain,driving.surface,car.userData.dieselEnabled);
  mudDeformation.update(dt,driving.x,driving.z,driving.heading,driving.speed);
  updateCamera(camera,car,dt,driving);
  renderer.render(scene,camera);
