@@ -47,6 +47,7 @@ export function createExplorationSystem(scene,heightAt){
   }
   return {name:"ROUTE COMPLETE",distance:0,current:ROUTE.length,total:ROUTE.length,credits:saved.credits,completed:saved.completed,finished:true,message:toastTimer>0?message:"Expedition complete. Start a new route when ready."};
  }
+ function addCredits(amount){saved.credits+=Math.max(0,Math.floor(amount));persist();}
  function newExpedition(){index=0;finished=false;message="New expedition started. Follow the first beacon.";toastTimer=4;}
- return {update,newExpedition,get progress(){return {credits:saved.credits,completed:saved.completed};}};
+ return {update,newExpedition,addCredits,get progress(){return {credits:saved.credits,completed:saved.completed};}};
 }
