@@ -313,7 +313,7 @@ function frame(now){
   if(contractProgress)contractProgress.textContent="CONTRACT "+contractState.completed+" / "+contractState.total;
   if(discoveryStatus)discoveryStatus.textContent="LANDMARKS "+discoveryState.total+" / "+discoveryState.available+(discoveryState.message?" · "+discoveryState.message:"");
   if(conditionReadout)conditionReadout.textContent="VEHICLE "+conditionState.value+"%";
-  if(componentReadout)componentReadout.textContent="ENGINE "+conditionState.engine+"% · TYRES "+conditionState.tyres+"% · SUSPENSION "+conditionState.suspension+"%";
+  if(componentReadout)componentReadout.textContent="ENGINE "+conditionState.engine+"% · TYRES "+conditionState.tyres+"% · SUSPENSION "+conditionState.suspension+"% · "+(driving.tireSlip>.25?"WHEEL SLIP "+Math.round(driving.tireSlip*100)+"%":"TRACTION STABLE");
   if(conditionFill)conditionFill.style.width=conditionState.value+"%";
   if(serviceButton){serviceButton.disabled=conditionState.value>=100;serviceButton.textContent=conditionState.value>=100?"VEHICLE HEALTH · 100%":"SERVICE & REPAIR · "+conditionState.repairCost+" CREDITS";}
   minimap.update(driving.x,driving.z,driving.heading,expeditionState.current-1,expeditionState.finished);
