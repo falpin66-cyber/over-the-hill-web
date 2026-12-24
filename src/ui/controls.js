@@ -7,7 +7,7 @@ export function createControls(){
  window.addEventListener("keyup",keyUp);
  const buttons=[...document.querySelectorAll("[data-control]")];
  const releaseAll=()=>{
-  Object.keys(state).forEach(key=>state[key]=false);
+  ["forward","reverse","left","right","brake"].forEach(key=>state[key]=false);
   buttons.forEach(button=>button.classList.remove("pressed"));
  };
  window.addEventListener("blur",releaseAll);
