@@ -259,7 +259,7 @@ function frame(now){
  car.userData.updateHood(dt);
  car.userData.updateDoors(dt);
  car.userData.updateDashboard(driving.speed,controls.forward?1:0,timeState.nightFactor);
- car.userData.updateEngine(dt,driving.speed/18,controls.forward?1:0);
+ car.userData.updateEngine(dt,driving.speed/18,controls.forward?1:0,engineThermalState.temperature);
  conditionState=vehicleCondition.update(dt,driving.speed,driving.surface,driving.pitch,driving.roll,car.userData.suspensionImpact,driving.tireSlip);
  car.userData.updateConditionVisual(conditionState.engine,conditionState.tyres,conditionState.suspension);
  driving.vehicleCondition=conditionState.value/100;
