@@ -6,12 +6,29 @@ export function createCar(){
  const bodyMat=new THREE.MeshStandardMaterial({color:0x9d4f32,metalness:.18,roughness:.48});
  const dark=new THREE.MeshStandardMaterial({color:0x202827,roughness:.8});
  const glass=new THREE.MeshStandardMaterial({color:0x344b50,metalness:.25,roughness:.25});
- const body=new THREE.Mesh(new THREE.BoxGeometry(2.15,.72,3.8),bodyMat);
- body.position.y=1.05;body.castShadow=true;body.receiveShadow=true;bodyRig.add(body);
- const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.72,.8,1.85),glass);
- cabin.position.set(0,1.78,-.15);cabin.castShadow=true;bodyRig.add(cabin);
- const hood=new THREE.Mesh(new THREE.BoxGeometry(2.05,.18,1.15),bodyMat);
- hood.position.set(0,1.48,1.15);hood.castShadow=true;bodyRig.add(hood);
+ const bodyParts=new THREE.Group();bodyRig.add(bodyParts);
+ const buildBody=(model="trailSUV")=>{
+  bodyParts.clear();
+  const add=(geo,mat,pos)=>{const mesh=new THREE.Mesh(geo,mat);mesh.position.set(...pos);mesh.castShadow=true;mesh.receiveShadow=true;bodyParts.add(mesh);return mesh;};
+  if(model==="pickup"){
+   add(new THREE.BoxGeometry(2.15,.72,3.25),bodyMat,[0,1.05,-.05]);
+   add(new THREE.BoxGeometry(1.72,.82,1.72),glass,[0,1.78,.42]);
+   add(new THREE.BoxGeometry(2.02,.16,1.0),bodyMat,[0,1.48,1.18]);
+   add(new THREE.BoxGeometry(1.82,.38,1.45),dark,[0,1.43,-1.23]);
+   add(new THREE.BoxGeometry(1.94,.12,1.5),bodyMat,[0,1.62,-1.23]);
+  }else if(model==="expedition"){
+   add(new THREE.BoxGeometry(2.18,.78,4.0),bodyMat,[0,1.05,0]);
+   add(new THREE.BoxGeometry(1.82,.9,2.38),glass,[0,1.82,-.12]);
+   add(new THREE.BoxGeometry(2.08,.18,1.08),bodyMat,[0,1.49,1.35]);
+   add(new THREE.BoxGeometry(1.92,.16,.18),bodyMat,[0,1.48,-2.0]);
+  }else{
+   add(new THREE.BoxGeometry(2.15,.72,3.8),bodyMat,[0,1.05,0]);
+   add(new THREE.BoxGeometry(1.72,.8,1.85),glass,[0,1.78,-.15]);
+   add(new THREE.BoxGeometry(2.05,.18,1.15),bodyMat,[0,1.48,1.15]);
+  }
+  root.userData.vehicleModel=model;
+ };
+ buildBody();
  const wheelMetal=new THREE.MeshStandardMaterial({color:0x9a9b91,metalness:.7,roughness:.3});
  const blackRim=new THREE.MeshStandardMaterial({color:0x242a2a,metalness:.78,roughness:.28});
  const bronzeRim=new THREE.MeshStandardMaterial({color:0x95623c,metalness:.72,roughness:.3});
@@ -90,6 +107,7 @@ export function createCar(){
    bodyRig.position.y=liftHeight;
   }
   if(key==="engine")root.userData.dieselEnabled=value==="diesel";
+  if(key==="vehicle")buildBody(value);
   if(key==="paint")bodyMat.color.setHex(paintColors[value]??paintColors.sand);
   if(["snorkel","roofRack","steelBumper","bodyKit","auxLights"].includes(key)){
    const old=accessoryGroup.getObjectByName(key);if(old){accessoryGroup.remove(old);old.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
