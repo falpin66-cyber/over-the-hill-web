@@ -1,0 +1,6 @@
+{
+  "appId": "com.falpin.offroadhill",
+  "appName": "Over the Hill",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
