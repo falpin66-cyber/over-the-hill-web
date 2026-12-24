@@ -5,12 +5,18 @@ function smooth(value){
  return t*t*(3-2*t);
 }
 
-export function createWeatherSystem(scene,lights,terrainMaterial,puddleMaterial){
+export function createWeatherSystem(scene,lights,terrainMaterial,puddleMaterial,heightAt=()=>0){
  const count=420;
  const rainMaterial=new THREE.MeshBasicMaterial({color:0xb8d4dc,transparent:true,opacity:.58,depthWrite:false});
  const rain=new THREE.InstancedMesh(new THREE.CylinderGeometry(.009,.009,.42,4),rainMaterial,count);
  rain.frustumCulled=false;rain.visible=false;scene.add(rain);
  const dummy=new THREE.Object3D();
+ const rippleMaterial=new THREE.MeshBasicMaterial({color:0xc5e2e8,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide});
+ const rippleGeometry=new THREE.TorusGeometry(1,.018,4,24);
+ const ripples=new THREE.InstancedMesh(rippleGeometry,rippleMaterial,24);
+ ripples.frustumCulled=false;ripples.visible=false;scene.add(ripples);
+ const seeded=(seed)=>{let v=seed|0;v^=v<<13;v^=v>>>17;v^=v<<5;return(v>>>0)/4294967296;};
+ const rippleZones=Array.from({length:24},(_,i)=>{const a=seeded(i+307)*Math.PI*2,r=34+seeded(i+313)*145;return{x:Math.cos(a)*r,z:Math.sin(a)*r,phase:i/24};});
  const drops=Array.from({length:count},(_,i)=>({x:Math.sin(i*127.1)*13.5,z:Math.cos(i*311.7)*13.5,y:((i*37)%100)/100*18}));
  const rainFog=new THREE.Color(0x566a70);
  const rainBackground=new THREE.Color(0x586c70);
@@ -45,6 +51,16 @@ export function createWeatherSystem(scene,lights,terrainMaterial,puddleMaterial)
    puddleMaterial.roughness=THREE.MathUtils.lerp(basePuddleRoughness,.12,intensity);
    rain.visible=intensity>.035;
    rainMaterial.opacity=.58*intensity;
+   ripples.visible=intensity>.12;
+   rippleMaterial.opacity=.32*intensity;
+   for(let i=0;i<rippleZones.length;i++){
+    const zone=rippleZones[i],phase=(elapsed*.72+zone.phase)%1;
+    const radius=.12+phase*1.05;
+    dummy.position.set(zone.x,heightAt(zone.x,zone.z)+.075,zone.z);
+    dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.set(radius,radius,1);
+    dummy.updateMatrix();ripples.setMatrixAt(i,dummy.matrix);
+   }
+   if(ripples.visible)ripples.instanceMatrix.needsUpdate=true;
    if(rain.visible){
     dropClock+=dt;
     for(let i=0;i<rainCount;i++){
