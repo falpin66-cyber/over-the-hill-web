@@ -203,8 +203,8 @@ export function createCar(){
    item.pivot.rotation.z=THREE.MathUtils.lerp(Math.PI*.78,-Math.PI*.78,value);
   }
  };
- root.userData.updateSteering=steer=>{
-  if(steeringWheel)steeringWheel.rotation.x=THREE.MathUtils.damp(steeringWheel.rotation.x,steer*.72,.24,1/60);
+ root.userData.updateSteering=(steer,dt)=>{
+  if(steeringWheel)steeringWheel.rotation.x=THREE.MathUtils.damp(steeringWheel.rotation.x,steer*.72,8,dt);
  };
  const wheelMetal=new THREE.MeshStandardMaterial({color:0x9a9b91,metalness:.7,roughness:.3});
  const blackRim=new THREE.MeshStandardMaterial({color:0x242a2a,metalness:.78,roughness:.28});
