@@ -24,3 +24,14 @@
 
 .condition-readout{position:absolute;left:22px;bottom:22px;width:150px;padding:8px 10px;background:#17221ddf;border:1px solid #ffffff25;border-radius:4px;color:#e7dfcb;font:800 8px "DM Sans",sans-serif;letter-spacing:1px;pointer-events:none}.condition-track{height:4px;margin-top:6px;background:#ffffff25;border-radius:4px;overflow:hidden}.condition-track span{display:block;width:100%;height:100%;background:#a9bd7a;transition:width .25s}.garage-group #service-repair{border-color:#d7b47a;background:#9c794033}.garage-group #service-repair:disabled{opacity:.55;border-color:#ffffff30;background:#ffffff0b}
 @media(max-width:600px){.condition-readout{left:12px;bottom:126px;width:118px;padding:6px 8px;font-size:7px}}
+
+
+.contract-panel{position:absolute;right:16px;top:265px;width:min(245px,42vw);padding:12px 14px;background:rgba(13,24,20,.86);border:1px solid rgba(126,214,189,.34);border-radius:10px;color:#e6eee8;backdrop-filter:blur(10px);font-size:11px;letter-spacing:.04em;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.contract-kicker{font-size:9px;letter-spacing:.16em;color:#85d9c1;margin-bottom:6px}
+.contract-panel strong{display:block;font-size:13px;letter-spacing:.08em;margin-bottom:5px}
+.contract-panel #contract-message{color:#bdc9c0;line-height:1.4;min-height:30px}
+.contract-panel #contract-distance{font-size:12px;font-weight:700;margin-top:7px}
+.contract-reward{margin-top:7px;color:#a9b8ae;font-size:9px}
+.contract-reward b{color:#f1c77f}
+.contract-panel #contract-progress{margin-top:7px;color:#85d9c1;font-size:9px}
+@media(max-width:700px){.contract-panel{top:auto;bottom:148px;right:10px;width:178px;padding:9px 10px;font-size:10px}.contract-panel strong{font-size:11px}.contract-panel #contract-message{min-height:26px}}
